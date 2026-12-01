@@ -14,11 +14,11 @@ import {
 import type { AccentId, ThemeMode } from '../types/tool';
 
 const ACCENT_OPTIONS: { id: AccentId; label: string; swatch: string }[] = [
-  { id: 'cobalt', label: 'Cobalt', swatch: '#2563eb' },
-  { id: 'emerald', label: 'Emerald', swatch: '#0d7a5f' },
-  { id: 'amber', label: 'Amber', swatch: '#b45309' },
-  { id: 'crimson', label: 'Crimson', swatch: '#c81e3a' },
-  { id: 'indigo', label: 'Indigo', swatch: '#4338ca' },
+  { id: 'emerald', label: 'Sage Green', swatch: '#86B97D' },
+  { id: 'cobalt', label: 'Baby Blue', swatch: '#60A5FA' },
+  { id: 'indigo', label: 'Indigo Dusk', swatch: '#7A73E8' },
+  { id: 'crimson', label: 'Rose Blush', swatch: '#EC5E94' },
+  { id: 'amber', label: 'Amber Glow', swatch: '#F59E2B' },
 ];
 
 export interface BreadcrumbItem {

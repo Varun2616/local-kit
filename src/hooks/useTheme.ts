@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AccentId, ThemeMode } from '../types/tool';
 
 const THEME_KEY = 'localkit.theme';
-const ACCENT_KEY = 'localkit.accent';
+const ACCENT_KEY = 'localkit.accent.v2';
 
 function getInitialTheme(): ThemeMode {
   try {
@@ -30,7 +30,7 @@ function getInitialAccent(): AccentId {
   } catch {
     // ignore
   }
-  return 'cobalt';
+  return 'emerald';
 }
 
 export function useTheme() {
