@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@import "@fontsource/geist-sans/400.css";
+@import "@fontsource/geist-sans/500.css";
+@import "@fontsource/geist-sans/600.css";
+@import "@fontsource/geist-sans/700.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
+
+:root,
+[data-theme="light"] {
+  --bg-canvas: #f7f7f5;
+  --bg-rail: #efefeb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-muted: #e9e9e3;
+  --bg-hover: #e5e5de;
+  --text-primary: #111318;
+  --text-secondary: #4a5160;
+  --text-muted: #6c7484;
+  --border-subtle: #e1e1da;
+  --border-strong: #c8c8bf;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: color-mix(in oklab, #2563eb 11%, transparent);
+  --accent-contrast: #ffffff;
+  --success: #0f766e;
+  --success-soft: color-mix(in oklab, #0f766e 12%, transparent);
+  --warning: #b45309;
+  --warning-soft: color-mix(in oklab, #b45309 12%, transparent);
+  --danger: #be123c;
+  --danger-soft: color-mix(in oklab, #be123c 11%, transparent);
+  --shadow-overlay: 0 18px 48px -12px rgba(17, 19, 24, 0.16), 0 0 0 1px var(--border-subtle);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0d1015;
+  --bg-rail: #12161e;
+  --bg-surface: #161b24;
+  --bg-elevated: #1b212d;
+  --bg-muted: #202735;
+  --bg-hover: #252d3d;
+  --text-primary: #f1f3f7;
+  --text-secondary: #a5b0c4;
+  --text-muted: #7b869c;
+  --border-subtle: #242b38;
+  --border-strong: #353f52;
+  --accent: #4f8bff;
+  --accent-hover: #6ca0ff;
+  --accent-soft: color-mix(in oklab, #4f8bff 15%, transparent);
+  --accent-contrast: #081122;
+  --success: #2dd4bf;
+  --success-soft: color-mix(in oklab, #2dd4bf 14%, transparent);
+  --warning: #fbbf24;
+  --warning-soft: color-mix(in oklab, #fbbf24 14%, transparent);
+  --danger: #fb7185;
+  --danger-soft: color-mix(in oklab, #fb7185 14%, transparent);
+  --shadow-overlay: 0 22px 54px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--border-strong);
+  color-scheme: dark;
+}
+
+[data-accent="emerald"][data-theme="light"] {
+  --accent: #0d7a5f;
+  --accent-hover: #0a634d;
+  --accent-soft: color-mix(in oklab, #0d7a5f 11%, transparent);
+  --accent-contrast: #ffffff;
+}
+[data-accent="emerald"][data-theme="dark"] {
+  --accent: #2ec49a;
+  --accent-hover: #4cd5ae;
+  --accent-soft: color-mix(in oklab, #2ec49a 15%, transparent);
+  --accent-contrast: #051c15;
+}
+
+[data-accent="amber"][data-theme="light"] {
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --accent-soft: color-mix(in oklab, #b45309 11%, transparent);
+  --accent-contrast: #ffffff;
+}
+[data-accent="amber"][data-theme="dark"] {
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-soft: color-mix(in oklab, #f59e0b 15%, transparent);
+  --accent-contrast: #1f1302;
+}
+
+[data-accent="crimson"][data-theme="light"] {
+  --accent: #c81e3a;
+  --accent-hover: #a5162f;
+  --accent-soft: color-mix(in oklab, #c81e3a 11%, transparent);
+  --accent-contrast: #ffffff;
+}
+[data-accent="crimson"][data-theme="dark"] {
+  --accent: #fb5672;
+  --accent-hover: #fc748b;
+  --accent-soft: color-mix(in oklab, #fb5672 15%, transparent);
+  --accent-contrast: #24060c;
+}
+
+[data-accent="indigo"][data-theme="light"] {
+  --accent: #4338ca;
+  --accent-hover: #3730a3;
+  --accent-soft: color-mix(in oklab, #4338ca 11%, transparent);
+  --accent-contrast: #ffffff;
+}
+[data-accent="indigo"][data-theme="dark"] {
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-soft: color-mix(in oklab, #818cf8 15%, transparent);
+  --accent-contrast: #0f102b;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Geist Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    accent-color: var(--accent);
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp 60fps micro-interactions (GPU-only properties) */
+.lk-interactive {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.lk-interactive:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.lk-modal-enter {
+  animation: lkModalIn 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes lkModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-interactive,
+  .lk-modal-enter {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Subtle palette-matched scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
