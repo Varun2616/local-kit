@@ -18,7 +18,8 @@ A 100% offline, zero-upload PWA that implements all **546 tools** from `tools-by
 npm install
 npm run dev        # http://127.0.0.1:5173
 npm run build      # tsc -b && vite build  (must stay at 0 errors)
-npm test           # vitest run (54 tests)
+npm test           # vitest run (82 tests)
+npm run verify     # typecheck + test + build + dist/ deployment verification
 npx vite preview --port 4173 --host 127.0.0.1
 ```
 
@@ -38,17 +39,17 @@ npx vite preview --port 4173 --host 127.0.0.1
 | 6 | `data` | 38 | 38 | ✅ Stage 3 done |
 | 7 | `security` | 36 | 36 | ✅ Stage 3 done |
 | 8 | `developer` | 134 | 134 | ✅ Stage 3 done (`DevCodeSuite` + `DevNetSuite`) |
-| 9 | `media` | 41 | 3 | ❌ pending (3 are shared slugs) |
-| 10 | `utilities` | 90 | 7 | ❌ pending |
-| 11 | `business` | 32 | 1 | ❌ pending |
-| 12 | `social` | 33 | 13 | ❌ pending |
+| 9 | `media` | 41 | 41 | ✅ Stage 4B/4C done (Audio DSP + FFmpeg WASM) |
+| 10 | `utilities` | 90 | 90 | ✅ Stage 4A/4B done |
+| 11 | `business` | 32 | 32 | ✅ Stage 4A done |
+| 12 | `social` | 33 | 33 | ✅ Stage 4A done |
 
-**Unique live tools: 395 / 546.** Remaining new work: **151 Stage-4 tools.**
+**Unique live tools: 546 / 546 (100% complete across all 12 categories). Zero placeholder stubs.**
 
 ```
-npm test        → 5 files, 67 tests (incl. deployment & finance tests), all passing
+npm test        → 8 files, 82 tests (Stages 1–4C, finance & deployment), all passing
 npm run verify  → typecheck + test + build + dist/ deployment artifact verification
-npm run build   → 0 TypeScript errors; shell 101.99 kB gzip; 123 precached entries (4271.12 KiB)
+npm run build   → 0 TypeScript errors; shell 109.67 kB gzip; 138 precached entries + runtime-cached FFmpeg WASM
 ```
 
 ---

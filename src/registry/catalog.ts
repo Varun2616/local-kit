@@ -1,6 +1,7 @@
 import rawCatalog from '../../tools-by-category.json';
 import type { CategoryId, CategoryMeta, StageNumber, ToolMeta } from '../types/tool';
 import { slugToTitle } from '../utils/format';
+import { STAGE4_DESCRIPTIONS } from './stage4Descriptions';
 
 export const CATEGORIES: CategoryMeta[] = [
   { id: 'pdf', label: 'PDF Suite', description: 'View, edit, merge, split, convert, sign, inspect, and secure PDFs offline.', stage: 1 },
@@ -323,22 +324,7 @@ for (const slug of rawMap.business ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMEN
 for (const slug of rawMap.social ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 4;
 for (const slug of rawMap.media ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 4;
 
-const PENDING_SLUGS = new Set<string>([
-  'extract-audio',
-  'gif-maker-media',
-  'mute-video',
-  'video-compress',
-  'video-converter',
-  'video-crop',
-  'video-frames',
-  'video-inspector',
-  'video-resize',
-  'video-rotate',
-  'video-speed',
-  'video-thumbnails',
-  'video-to-gif',
-  'video-trim',
-]);
+const PENDING_SLUGS = new Set<string>();
 for (const slug of PENDING_SLUGS) delete IMPLEMENTED_STAGE[slug];
 
 export const IMPLEMENTED_SLUGS = new Set<string>(Object.keys(IMPLEMENTED_STAGE));
@@ -369,7 +355,8 @@ function buildToolCatalog(): ToolMeta[] {
         STAGE1_DESCRIPTIONS[slug] ??
         STAGE2_DESCRIPTIONS[slug] ??
         STAGE3_DESCRIPTIONS[slug] ??
-        `Offline client-side ${name.toLowerCase()} utility (scheduled for Stage ${stage}).`;
+        STAGE4_DESCRIPTIONS[slug] ??
+        `Offline client-side ${name.toLowerCase()} tool running 100% locally in your browser.`;
 
       toolMap.set(slug, {
         slug,

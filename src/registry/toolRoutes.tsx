@@ -155,6 +155,11 @@ const AudioGeneratorsRecordersSuite = lazy(() =>
     default: m.AudioGeneratorsRecordersSuite,
   }))
 );
+const MediaVideoSuite = lazy(() =>
+  import('../tools/media/MediaVideoSuite').then((m) => ({
+    default: m.MediaVideoSuite,
+  }))
+);
 
 const ZipTools = lazy(() =>
   import('../tools/files/ZipTools').then((m) => ({ default: m.ZipTools }))
@@ -1325,6 +1330,36 @@ export function renderImplementedTool(slug: string): React.ReactNode | null {
       return <AudioGeneratorsRecordersSuite mode="webcam-recorder" />;
     case 'screen-recorder':
       return <AudioGeneratorsRecordersSuite mode="screen-recorder" />;
+
+    // ---- Stage 4C · Video & FFmpeg WASM Suite (14 routes) ----
+    case 'extract-audio':
+      return <MediaVideoSuite mode="extract-audio" />;
+    case 'gif-maker-media':
+      return <MediaVideoSuite mode="gif-maker-media" />;
+    case 'mute-video':
+      return <MediaVideoSuite mode="mute-video" />;
+    case 'video-compress':
+      return <MediaVideoSuite mode="video-compress" />;
+    case 'video-converter':
+      return <MediaVideoSuite mode="video-converter" />;
+    case 'video-crop':
+      return <MediaVideoSuite mode="video-crop" />;
+    case 'video-frames':
+      return <MediaVideoSuite mode="video-frames" />;
+    case 'video-inspector':
+      return <MediaVideoSuite mode="video-inspector" />;
+    case 'video-resize':
+      return <MediaVideoSuite mode="video-resize" />;
+    case 'video-rotate':
+      return <MediaVideoSuite mode="video-rotate" />;
+    case 'video-speed':
+      return <MediaVideoSuite mode="video-speed" />;
+    case 'video-thumbnails':
+      return <MediaVideoSuite mode="video-thumbnails" />;
+    case 'video-to-gif':
+      return <MediaVideoSuite mode="video-to-gif" />;
+    case 'video-trim':
+      return <MediaVideoSuite mode="video-trim" />;
 
     default:
       return null;
