@@ -18,6 +18,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   favorites,
   recents,
 }) => {
+  const liveCount = ALL_TOOLS.filter((tool) => tool.implemented).length;
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -116,7 +117,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 78 live tools or 546 catalog utilities (e.g. merge, redact, zip, hash)…"
+            placeholder={`Search ${liveCount} live tools or ${ALL_TOOLS.length} catalog utilities (e.g. merge, redact, zip, hash)…`}
             className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           {query && (

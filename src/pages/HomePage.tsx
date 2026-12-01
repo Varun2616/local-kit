@@ -137,7 +137,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </p>
           </div>
           <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)]">
-            Browse 61 PDF tools
+            Browse {counts.pdf.total} PDF tools
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
         </button>

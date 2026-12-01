@@ -105,12 +105,144 @@ const STAGE1_DESCRIPTIONS: Record<string, string> = {
   'zip-tool': 'Create, merge, filter, recompress, and extract ZIP archives locally.',
 };
 
+const STAGE2_DESCRIPTIONS: Record<string, string> = {
+  'color-blindness-simulator': 'Preview a colour or image under seven colour-vision deficiency models.',
+  'color-extractor': 'Pull the dominant colours out of an image with their proportional share.',
+  'image-palette': 'Extract a palette from an image and copy it as CSS, Tailwind, or JSON.',
+  'image-convert': 'Convert any browser-decodable image between PNG, JPEG, WebP, and AVIF with quality control.',
+  'image-optimizer': 'Rebuild an image at the smallest size that keeps it visually identical, with a before/after byte report.',
+  'image-compress': 'Shrink a photo by re-encoding it with adjustable quality and optional downscaling.',
+  'batch-compress': 'Compress a whole folder of images one at a time and download every result together.',
+  'batch-convert': 'Convert many images to a single target format in one sequential pass.',
+  'jpg-to-png': 'Convert JPEG photos into lossless PNG files locally.',
+  'png-to-jpg': 'Flatten PNG transparency onto a solid colour and export a compact JPEG.',
+  'png-to-webp': 'Convert PNG screenshots and graphics into WebP with optional transparency.',
+  'webp-to-png': 'Decode WebP images and export them as universally supported PNGs.',
+  'webp-to-jpg': 'Convert WebP images to JPEG with a background colour for transparency.',
+  'jpg-to-webp': 'Convert JPEG photos to WebP for a smaller file at similar quality.',
+  'avif-to-png': "Decode AVIF images with the browser's native decoder and export PNG.",
+  'avif-to-jpg': 'Convert AVIF photos to JPEG with quality control.',
+  'bmp-to-png': 'Convert uncompressed BMP bitmaps to PNG for web use.',
+  'image-resize': 'Resize an image by exact pixels or percentage with contain, cover, fill, or inside fitting.',
+  'batch-resize': 'Resize every image in a batch to the same bounds while preserving aspect ratio.',
+  'image-crop': 'Crop visually by dragging a selection rectangle or by entering exact pixel bounds.',
+  'batch-crop': 'Apply the same percentage crop to every image in a batch.',
+  'image-rotate': 'Rotate an image by 90°, 180°, or 270° without recompression artefacts.',
+  'batch-rotate': 'Rotate an entire batch of images by the same angle.',
+  'image-flip': 'Mirror an image horizontally, vertically, or on both axes.',
+  'image-transform': 'Combine rotation, mirroring, and scaling into a single export pass.',
+  'circle-crop': 'Mask an image into a perfect circle on a transparent or solid background.',
+  'rounded-corners': "Round an image's corners by an exact radius with transparency preserved.",
+  'image-border': 'Add a solid border and optional outer radius around an image.',
+  'image-split': 'Slice an image into equal horizontal or vertical pieces for tiling or carousels.',
+  'image-filters': 'Stack an ordered chain of colour, blur, and stylisation filters with a live preview.',
+  'image-effects': 'Compose multiple photographic effects and export the full-resolution result.',
+  'grayscale-image': 'Convert an image to perceptually weighted grayscale using Rec. 709 luminance.',
+  'sepia-filter': 'Apply a warm sepia tone using the classic colour-matrix transform.',
+  'invert-image': 'Invert every colour channel to produce a photographic negative.',
+  'blur-image': 'Blur an image with a radius in pixels using a separable box-blur approximation.',
+  'sharpen-image': 'Sharpen edges with an adjustable unsharp convolution kernel.',
+  'emboss-image': 'Produce a raised, embossed relief using a directional convolution kernel.',
+  'edge-detection': 'Extract edges with a Laplacian kernel to produce a line-art result.',
+  'threshold-image': 'Reduce an image to pure black and white at a chosen luminance threshold.',
+  'posterize-image': 'Reduce an image to a limited number of tonal levels per channel.',
+  'solarize-image': 'Invert only the tones above a threshold for a darkroom solarisation effect.',
+  'halftone-generator': 'Render an image as a dot-screen halftone with a configurable cell size.',
+  'hue-shift': 'Rotate every hue by a set number of degrees along the colour wheel.',
+  'gamma-correction': 'Adjust midtone brightness with a true gamma curve rather than a linear offset.',
+  'vignette-effect': 'Darken the corners with a radial falloff to draw the eye to the centre.',
+  'film-grain': 'Add monochromatic film grain at a controlled intensity.',
+  'image-pixelate': 'Pixelate an image by averaging blocks of a chosen size — useful for redaction.',
+  'duotone-generator': 'Map luminance between two colours to produce a precise duotone print effect.',
+  'colorize-image': 'Push a monochrome image toward a warm or cool colour cast while keeping its luminance.',
+  'photo-to-sketch': 'Turn a photo into a pencil sketch with a colour-dodge edge pass.',
+  'add-text-to-image': 'Place wrapped, styled text anywhere on an image with backing and shadow options.',
+  'add-caption': 'Add classic top and bottom caption bars with heavy stroked lettering.',
+  'image-watermark': 'Stamp a tiled or single text/image watermark with adjustable opacity and angle.',
+  'meme-generator': 'Build a two-panel meme with captions baked over each panel.',
+  'green-screen-remover': 'Chroma-key a green background away with edge flood-fill and tolerance control.',
+  'remove-white-background': 'Make a white paper or studio background transparent via edge flood-fill.',
+  'remove-background': 'Sample the corner colour and flood-fill matching background pixels to transparency.',
+  'signature-extractor': 'Isolate dark ink from light paper and trim to the signature bounds.',
+  'image-redact': 'Draw destructive redaction boxes or pixelation regions and bake them into the export.',
+  'image-combine': 'Place two or more images side by side or stacked with a controlled gap.',
+  'image-compare': 'Wipe between two versions and measure the actual per-pixel difference.',
+  'screenshot-stitch-horizontal': 'Stitch screenshots left to right into one continuous image.',
+  'screenshot-stitch-vertical': 'Stitch screenshots top to bottom into one long scrolling capture.',
+  'browser-mockup': 'Frame a screenshot in a browser window chrome with traffic lights and address bar.',
+  'laptop-mockup': 'Drop a screenshot into a laptop screen frame with a base and trackpad.',
+  'phone-mockup': 'Place a screenshot inside a rounded phone bezel with a notch.',
+  'macos-window-frame': 'Wrap an image in a macOS-style window with traffic lights and rounded corners.',
+  'windows-window-frame': 'Wrap an image in a Windows-style title bar with the LocalKit caption.',
+  'image-to-base64': 'Encode an image as a data URL with ready-to-paste CSS and HTML snippets.',
+  'image-to-ico': 'Build a multi-resolution .ico file from any image with correct directory entries.',
+  'image-to-ascii': 'Render an image as ASCII art with selectable character ramps and column count.',
+  'pixel-art-maker': 'Reduce a photo to pixel art with nearest-neighbour scaling and a limited palette.',
+  'app-icon-generator': 'Generate every Android and iOS icon size from one source image and zip them.',
+  'gif-maker': 'Turn a set of still frames into an animated GIF with per-frame delay and palette size.',
+  'gif-frames': 'Decode every frame of an animated GIF and export them as individual PNGs.',
+  'gif-to-png': 'Extract any single frame from an animated GIF as a lossless PNG.',
+  'webcam-photo': 'Take a photo from your webcam with a countdown and mirror control, fully offline.',
+  'screenshot-studio': 'Annotate a pasted screenshot with arrows, boxes, text, and blur regions.',
+  'photo-editor': 'Apply rotation, crop, tonal adjustments, and vignette to a photo in one export.',
+  'image-viewer': 'Inspect an image at up to 800% zoom with pixel readout and a palette strip.',
+  'image-metadata': 'Read EXIF, GPS, camera, and container metadata from an image before sharing it.',
+  'remove-metadata': 'Strip EXIF, GPS, XMP, and ICC data by re-encoding the pixels only.',
+  'image-dimensions': 'Batch-read pixel dimensions, aspect ratios, and megapixels for many images.',
+  'image-color-blindness': 'Preview an image under seven colour-vision deficiencies and export the simulation.',
+  'color-tools': 'Convert a colour across HEX, RGB, HSL, and OKLCH and see its nearest CSS name.',
+  'contrast-checker': 'Measure WCAG contrast between two colours and auto-fix failures to AA or AAA.',
+  'palette-generator': 'Generate complementary, analogous, triadic, and tetradic palettes in OKLCH.',
+  'css-shadow': 'Compose multi-layer box shadows with live preview and copyable CSS.',
+  'text-shadow-generator': 'Stack text shadows for outlines and glows with copyable CSS.',
+  'border-radius': 'Set four independent corner radii or link them, with a live shape preview.',
+  'glassmorphism-generator': 'Build frosted-glass surfaces with backdrop blur, tint, and border tokens.',
+  'neumorphism-generator': 'Build soft-UI extruded surfaces with paired light and dark shadows.',
+  'neo-brutalism-generator': 'Build hard-edged neo-brutalist cards with offset blocks and heavy borders.',
+  'css-button-generator': 'Design a button with padding, radius, weight, and state transitions, then copy the CSS.',
+  'gradient-generator': 'Build linear, radial, and conic gradients with multiple stops and live CSS.',
+  'mesh-gradient-generator': 'Compose a mesh gradient from coloured blobs and export CSS, SVG, or PNG.',
+  'background-generator': 'Generate a page background from gradients, grain, and mesh presets.',
+  'pattern-generator': 'Generate ten procedural patterns with a live preview and PNG export.',
+  'css-pattern-generator': 'Generate a repeating CSS background from an inline SVG pattern.',
+  'css-noise-generator': 'Generate SVG fractal-noise textures and their CSS background rule.',
+  'noise-texture-generator': 'Tune turbulence frequency and octaves to create grain and paper textures.',
+  'css-blob-generator': 'Generate seeded organic blob shapes with SVG, PNG, and clip-path output.',
+  'type-scale': 'Build a modular type scale from a base size and ratio with a rendered specimen.',
+  'clamp-generator': 'Convert a min/max font size into a fluid clamp() formula with a live demo.',
+  'px-to-rem': 'Convert pixels to rem and back against a configurable root font size.',
+  'responsive-font-calculator': 'Preview the computed font size for any viewport width.',
+  'font-pairing': 'Compare heading and body typeface pairings with a specimen and CSS output.',
+  'font-inspector': 'Compare up to three font families side by side at several sizes and weights.',
+  'golden-ratio': 'Generate a golden-ratio size sequence and visualise the proportions.',
+  'lorem-ipsum': 'Generate placeholder paragraphs, sentences, or words with copy and .txt export.',
+  'aspect-ratio': 'Solve and explain an aspect ratio, including the CSS aspect-ratio property.',
+  'grid-calculator': 'Calculate column widths from container, gutter, and margin, with a column diagram.',
+  'spacing-calculator': 'Build a geometric spacing scale with a visual ruler and CSS variables.',
+  'viewport-calculator': 'Convert between px, rem, vw, and vh at any viewport size.',
+  'dpi-calculator': 'Compute PPI and physical print sizes from pixel dimensions and screen diagonal.',
+  'svg-inspector': "Inspect an SVG's viewBox, element counts, gradients, and fill/stroke palette.",
+  'svg-optimizer': 'Strip comments, metadata, and editor attributes and round path coordinates.',
+  'svg-tools': 'Convert SVG to a data URI, CSS background, or JSX-safe markup.',
+  'svg-to-png': 'Rasterise an SVG to PNG at an exact size or scale with background control.',
+  'sprite-sheet-generator': 'Combine assets into a grid sprite sheet and emit background-position CSS.',
+  'code-to-image': 'Render a syntax-coloured code snippet to a PNG with window chrome.',
+  'placeholder-image': 'Generate a labelled placeholder image at any size and export PNG or SVG.',
+  'favicon-generator': 'Produce a full favicon set from an image or glyph and zip it with the HTML snippet.',
+  'text-favicon': 'Render one to three characters as a crisp favicon with PNG and SVG output.',
+  'css-formatter': 'Format, sort, or minify CSS with a byte-savings readout.',
+  'css-playground': 'Live-edit CSS against a sample card with an isolated style scope.',
+};
+
 const rawMap = rawCatalog as Record<CategoryId, string[]>;
 
-export const IMPLEMENTED_SLUGS = new Set<string>([
-  ...(rawMap.pdf ?? []),
-  ...(rawMap.files ?? []),
-]);
+const IMPLEMENTED_STAGE: Record<string, StageNumber> = {};
+for (const slug of rawMap.pdf ?? []) IMPLEMENTED_STAGE[slug] = 1;
+for (const slug of rawMap.files ?? []) IMPLEMENTED_STAGE[slug] = 1;
+for (const slug of rawMap.images ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 2;
+for (const slug of rawMap.design ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 2;
+
+export const IMPLEMENTED_SLUGS = new Set<string>(Object.keys(IMPLEMENTED_STAGE));
 
 function buildToolCatalog(): ToolMeta[] {
   const toolMap = new Map<string, ToolMeta>();
@@ -130,11 +262,13 @@ function buildToolCatalog(): ToolMeta[] {
         continue;
       }
 
-      const implemented = IMPLEMENTED_SLUGS.has(slug);
-      const stage: StageNumber = implemented ? 1 : cat.stage;
+      const implementedStage = IMPLEMENTED_STAGE[slug];
+      const implemented = implementedStage !== undefined;
+      const stage: StageNumber = implemented ? implementedStage : cat.stage;
       const name = slugToTitle(slug);
       const description =
         STAGE1_DESCRIPTIONS[slug] ??
+        STAGE2_DESCRIPTIONS[slug] ??
         `Offline client-side ${name.toLowerCase()} utility (scheduled for Stage ${stage}).`;
 
       toolMap.set(slug, {

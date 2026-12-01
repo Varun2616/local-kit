@@ -15,7 +15,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { CATEGORIES, getCategoryCounts } from '../registry/catalog';
+import { ALL_TOOLS, CATEGORIES, getCategoryCounts } from '../registry/catalog';
 import type { CategoryId } from '../types/tool';
 
 const CATEGORY_ICONS: Record<CategoryId, React.ComponentType<{ className?: string }>> = {
@@ -51,6 +51,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectCategory,
 }) => {
   const counts = getCategoryCounts();
+  const liveCount = ALL_TOOLS.filter((tool) => tool.implemented).length;
 
   const content = (
     <div className="flex h-full flex-col bg-[var(--bg-rail)] border-r border-[var(--border-subtle)]">
@@ -187,7 +188,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {!collapsed && (
         <div className="border-t border-[var(--border-subtle)] px-3.5 py-2.5 text-[11px] text-[var(--text-muted)]">
-          <p className="font-medium text-[var(--text-secondary)]">Stage 1 · 78 Live Tools</p>
+          <p className="font-medium text-[var(--text-secondary)]">{liveCount} live · {ALL_TOOLS.length} catalogued</p>
           <p className="mt-0.5">100% local browser execution</p>
         </div>
       )}
