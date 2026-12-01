@@ -13,7 +13,7 @@ export const Panel: React.FC<{
   className?: string;
 }> = ({ title, description, actions, children, className = '' }) => (
   <section
-    className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 ${className}`}
+    className={`lk-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 ${className}`}
   >
     {(title || actions) && (
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">

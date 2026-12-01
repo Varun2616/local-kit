@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Star } from 'lucide-react';
+import { ArrowLeft, Search, Star } from 'lucide-react';
 import { CATEGORY_MAP, getToolsForCategory } from '../registry/catalog';
 import type { CategoryId } from '../types/tool';
 
 interface CategoryPageProps {
   category: CategoryId;
   favorites: string[];
+  onOpenHome: () => void;
   onOpenTool: (slug: string) => void;
   onToggleFavorite: (slug: string) => void;
 }
@@ -13,6 +14,7 @@ interface CategoryPageProps {
 export const CategoryPage: React.FC<CategoryPageProps> = ({
   category,
   favorites,
+  onOpenHome,
   onOpenTool,
   onToggleFavorite,
 }) => {
@@ -34,94 +36,98 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
   const liveCount = allTools.filter((t) => t.implemented).length;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-              {meta.label}
-            </h1>
-            <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-xs font-medium text-[var(--accent)] tabular-nums">
-              {liveCount} / {allTools.length} active
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">{meta.description}</p>
-        </div>
+    <div className="space-y-6">
+      <div className="space-y-3 border-b border-[var(--border-subtle)] pb-5">
+        <a
+          href="#/"
+          onClick={(e) => {
+            e.preventDefault();
+            onOpenHome();
+          }}
+          className="lk-interactive inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          All Suites
+        </a>
 
-        <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
-          <input
-            type="text"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder={`Filter ${meta.label.toLowerCase()}…`}
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1.5 pl-8 pr-3 text-xs text-[var(--text-primary)]"
-          />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                {meta.label}
+              </h1>
+              <span className="rounded-md bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--accent)] tabular-nums">
+                {liveCount} tools
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">{meta.description}</p>
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+            <input
+              type="text"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder={`Filter ${meta.label.toLowerCase()}…`}
+              aria-label={`Filter ${meta.label}`}
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2 pl-9 pr-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 
-      {liveCount === 0 && (
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
-          This suite is scheduled for <strong className="text-[var(--text-primary)]">Stage {meta.stage}</strong>. Below is the exact catalog from <code className="font-mono">tools-by-category.json</code>; tools that overlap with Stage 1 (if any) are already live.
+      {filtered.length === 0 ? (
+        <div className="lk-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-8 text-center">
+          <p className="text-sm font-medium text-[var(--text-primary)]">No matching tools in {meta.label}</p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Try clearing the filter or press Ctrl+K to search across all 546 tools.
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((tool) => {
+            const isFav = favorites.includes(tool.slug);
+            return (
+              <div
+                key={tool.slug}
+                className="lk-interactive lk-card group relative flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)]"
+              >
+                <a
+                  href={`#/t/${tool.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenTool(tool.slug);
+                  }}
+                  className="flex-1 p-4 pr-11 text-left"
+                >
+                  <div className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                    {tool.name}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] line-clamp-2">
+                    {tool.description}
+                  </p>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleFavorite(tool.slug)}
+                  aria-label={isFav ? `Remove ${tool.name} from favorites` : `Save ${tool.name} to favorites`}
+                  aria-pressed={isFav}
+                  className={[
+                    'absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors',
+                    isFav
+                      ? 'text-[var(--accent)] hover:bg-[var(--accent-soft)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]',
+                  ].join(' ')}
+                >
+                  <Star className="h-3.5 w-3.5" fill={isFav ? 'currentColor' : 'none'} />
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
-
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((tool) => {
-          const isFav = favorites.includes(tool.slug);
-          return (
-            <div
-              key={tool.slug}
-              className={[
-                'lk-interactive flex flex-col justify-between rounded-xl border p-3.5',
-                tool.implemented
-                  ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 opacity-75',
-              ].join(' ')}
-            >
-              <button
-                type="button"
-                onClick={() => tool.implemented && onOpenTool(tool.slug)}
-                disabled={!tool.implemented}
-                className="text-left flex-1 disabled:cursor-default"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--text-primary)]">
-                    {tool.name}
-                  </span>
-                  {!tool.implemented && (
-                    <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
-                      Stage {tool.stage}
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1 text-xs text-[var(--text-secondary)] line-clamp-2">
-                  {tool.description}
-                </p>
-              </button>
-
-              <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2">
-                <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                  {tool.slug}
-                </span>
-                {tool.implemented && (
-                  <button
-                    type="button"
-                    onClick={() => onToggleFavorite(tool.slug)}
-                    aria-label={isFav ? 'Remove favorite' : 'Add favorite'}
-                    className="rounded p-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
-                  >
-                    <Star
-                      className="h-3.5 w-3.5"
-                      fill={isFav ? 'currentColor' : 'none'}
-                    />
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 };

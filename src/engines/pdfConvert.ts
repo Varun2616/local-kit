@@ -247,8 +247,46 @@ ${sections.join('\n')}
 }
 
 export interface DocumentBlock {
-  kind: 'h1' | 'h2' | 'h3' | 'p' | 'li' | 'code' | 'quote' | 'hr';
+  kind: 'h1' | 'h2' | 'h3' | 'p' | 'li' | 'code' | 'quote' | 'hr' | 'image';
   text: string;
+  imageDataUrl?: string;
+}
+
+async function dataUrlToEmbeddableImage(
+  doc: Awaited<ReturnType<Awaited<ReturnType<typeof getPdfLib>>['PDFDocument']['create']>>,
+  dataUrl: string
+) {
+  const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/i);
+  if (!match) return null;
+  const mime = match[1].toLowerCase();
+  const bin = atob(match[2].replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+  try {
+    if (mime.includes('jpeg') || mime.includes('jpg')) return await doc.embedJpg(bytes);
+    if (mime.includes('png')) return await doc.embedPng(bytes);
+    // Normalize WebP/GIF/BMP via offscreen canvas to PNG in browser environments
+    if (typeof document !== 'undefined' && typeof createImageBitmap === 'function') {
+      const bmp = await createImageBitmap(new Blob([bytes], { type: mime }));
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = bmp.width;
+        canvas.height = bmp.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        ctx.drawImage(bmp, 0, 0);
+        const pngBytes = await canvasToUint8Array(canvas, 'image/png');
+        disposeCanvas(canvas);
+        return await doc.embedPng(pngBytes);
+      } finally {
+        bmp.close();
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 export async function renderBlocksToPdf(
@@ -286,6 +324,7 @@ export async function renderBlocksToPdf(
   const baseSize = opts.fontSize ?? 11;
   const lhMultiplier = opts.lineHeight ?? 1.45;
   const maxWidth = pageW - margin * 2;
+  const maxHeight = pageH - margin * 2;
 
   let page = doc.addPage([pageW, pageH]);
   let cursorY = pageH - margin;
@@ -297,12 +336,34 @@ export async function renderBlocksToPdf(
     }
   };
 
+  const splitOversizedWord = (
+    word: string,
+    font: typeof regularFont,
+    size: number,
+    widthLimit: number
+  ): string[] => {
+    if (font.widthOfTextAtSize(word, size) <= widthLimit) return [word];
+    const chunks: string[] = [];
+    let cur = '';
+    for (const ch of word) {
+      const cand = cur + ch;
+      if (font.widthOfTextAtSize(cand, size) <= widthLimit || cur.length === 0) {
+        cur = cand;
+      } else {
+        chunks.push(cur);
+        cur = ch;
+      }
+    }
+    if (cur) chunks.push(cur);
+    return chunks;
+  };
+
   const wrapLine = (line: string, font: typeof regularFont, size: number, widthLimit: number) => {
-    const words = toWinAnsiSafe(line).split(/\s+/);
+    const safe = toWinAnsiSafe(line);
+    const rawWords = safe.split(/ +/).flatMap((w) => (w ? splitOversizedWord(w, font, size, widthLimit) : []));
     const out: string[] = [];
     let current = '';
-    for (const w of words) {
-      if (!w) continue;
+    for (const w of rawWords) {
       const candidate = current ? `${current} ${w}` : w;
       if (font.widthOfTextAtSize(candidate, size) <= widthLimit) {
         current = candidate;
@@ -316,6 +377,24 @@ export async function renderBlocksToPdf(
   };
 
   for (const block of blocks) {
+    if (block.kind === 'image' && block.imageDataUrl) {
+      const embedded = await dataUrlToEmbeddableImage(doc, block.imageDataUrl);
+      if (embedded) {
+        const scale = Math.min(1, maxWidth / embedded.width, maxHeight / embedded.height);
+        const drawW = embedded.width * scale;
+        const drawH = embedded.height * scale;
+        ensureSpace(drawH + 8);
+        page.drawImage(embedded, {
+          x: margin,
+          y: cursorY - drawH,
+          width: drawW,
+          height: drawH,
+        });
+        cursorY -= drawH + 10;
+      }
+      continue;
+    }
+
     if (block.kind === 'hr') {
       ensureSpace(16);
       cursorY -= 6;
@@ -361,10 +440,7 @@ export async function renderBlocksToPdf(
 
     for (let li = 0; li < rawLines.length; li++) {
       const prefix = block.kind === 'li' && li === 0 ? '* ' : '';
-      const wrapped =
-        block.kind === 'code'
-          ? [toWinAnsiSafe(rawLines[li])]
-          : wrapLine(prefix + rawLines[li], font, size, maxWidth - indent);
+      const wrapped = wrapLine(prefix + rawLines[li], font, size, maxWidth - indent);
 
       for (const wl of wrapped) {
         ensureSpace(step);
@@ -435,6 +511,23 @@ export async function markdownToPdf(
   return renderBlocksToPdf(blocks, opts);
 }
 
+function extractTextWithBreaks(el: Element): string {
+  const parts: string[] = [];
+  for (const node of Array.from(el.childNodes)) {
+    if (node.nodeType === 3) {
+      parts.push(node.textContent ?? '');
+    } else if (node.nodeType === 1) {
+      const child = node as Element;
+      const tag = child.tagName.toLowerCase();
+      if (tag === 'br') parts.push('\n');
+      else if (tag !== 'script' && tag !== 'style' && tag !== 'img') {
+        parts.push(extractTextWithBreaks(child));
+      }
+    }
+  }
+  return parts.join('').replace(/[ \t]+\n/g, '\n').trim();
+}
+
 export async function htmlToPdf(
   html: string,
   opts?: Parameters<typeof renderBlocksToPdf>[1]
@@ -443,47 +536,260 @@ export async function htmlToPdf(
   const doc = parser.parseFromString(html, 'text/html');
   const blocks: DocumentBlock[] = [];
 
+  const emitImages = (el: Element) => {
+    for (const img of Array.from(el.querySelectorAll('img'))) {
+      const src = img.getAttribute('src');
+      if (src && src.startsWith('data:image/')) {
+        blocks.push({ kind: 'image', text: img.getAttribute('alt') ?? '', imageDataUrl: src });
+      }
+    }
+  };
+
   const walk = (el: Element) => {
     const tag = el.tagName.toLowerCase();
-    if (tag === 'script' || tag === 'style') return;
-    if (tag === 'h1') blocks.push({ kind: 'h1', text: el.textContent?.trim() ?? '' });
-    else if (tag === 'h2') blocks.push({ kind: 'h2', text: el.textContent?.trim() ?? '' });
-    else if (tag === 'h3' || tag === 'h4') blocks.push({ kind: 'h3', text: el.textContent?.trim() ?? '' });
-    else if (tag === 'pre') blocks.push({ kind: 'code', text: el.textContent ?? '' });
-    else if (tag === 'blockquote') blocks.push({ kind: 'quote', text: el.textContent?.trim() ?? '' });
-    else if (tag === 'li') blocks.push({ kind: 'li', text: el.textContent?.trim() ?? '' });
-    else if (tag === 'hr') blocks.push({ kind: 'hr', text: '' });
-    else if (tag === 'p') {
-      const txt = el.textContent?.trim();
+    if (tag === 'script' || tag === 'style' || tag === 'noscript') return;
+    if (tag === 'img') {
+      const src = el.getAttribute('src');
+      if (src && src.startsWith('data:image/')) {
+        blocks.push({ kind: 'image', text: el.getAttribute('alt') ?? '', imageDataUrl: src });
+      }
+      return;
+    }
+    if (tag === 'h1') {
+      const txt = extractTextWithBreaks(el);
+      if (txt) blocks.push({ kind: 'h1', text: txt });
+    } else if (tag === 'h2') {
+      const txt = extractTextWithBreaks(el);
+      if (txt) blocks.push({ kind: 'h2', text: txt });
+    } else if (tag === 'h3' || tag === 'h4' || tag === 'h5' || tag === 'h6') {
+      const txt = extractTextWithBreaks(el);
+      if (txt) blocks.push({ kind: 'h3', text: txt });
+    } else if (tag === 'pre') {
+      blocks.push({ kind: 'code', text: el.textContent ?? '' });
+    } else if (tag === 'blockquote') {
+      const txt = extractTextWithBreaks(el);
+      if (txt) blocks.push({ kind: 'quote', text: txt });
+    } else if (tag === 'li') {
+      const txt = extractTextWithBreaks(el);
+      if (txt) blocks.push({ kind: 'li', text: txt });
+      emitImages(el);
+    } else if (tag === 'hr') {
+      blocks.push({ kind: 'hr', text: '' });
+    } else if (tag === 'p') {
+      const txt = extractTextWithBreaks(el);
       if (txt) blocks.push({ kind: 'p', text: txt });
+      emitImages(el);
     } else if (tag === 'tr') {
-      const cells = Array.from(el.querySelectorAll('th,td')).map((c) => c.textContent?.trim() ?? '');
-      if (cells.length > 0) blocks.push({ kind: 'p', text: cells.join('  |  ') });
+      const cells = Array.from(el.querySelectorAll('th,td')).map((c) => extractTextWithBreaks(c).replace(/\n+/g, ' '));
+      if (cells.some(Boolean)) blocks.push({ kind: 'p', text: cells.join('  |  ') });
+      emitImages(el);
     } else {
-      for (const child of Array.from(el.children)) {
-        walk(child);
+      if (el.children.length === 0) {
+        const txt = extractTextWithBreaks(el);
+        if (txt) blocks.push({ kind: 'p', text: txt });
+      } else {
+        for (const node of Array.from(el.childNodes)) {
+          if (node.nodeType === 1) {
+            walk(node as Element);
+          } else if (node.nodeType === 3) {
+            const txt = node.textContent?.trim();
+            if (txt) blocks.push({ kind: 'p', text: txt });
+          }
+        }
       }
     }
   };
 
   if (doc.body) {
-    if (doc.body.children.length === 0 && doc.body.textContent?.trim()) {
-      blocks.push({ kind: 'p', text: doc.body.textContent.trim() });
-    } else {
-      for (const child of Array.from(doc.body.children)) walk(child);
+    for (const node of Array.from(doc.body.childNodes)) {
+      if (node.nodeType === 1) walk(node as Element);
+      else if (node.nodeType === 3 && node.textContent?.trim()) {
+        blocks.push({ kind: 'p', text: node.textContent.trim() });
+      }
     }
   }
 
-  return renderBlocksToPdf(blocks.length > 0 ? blocks : [{ kind: 'p', text: html }], opts);
+  return renderBlocksToPdf(blocks.length > 0 ? blocks : [{ kind: 'p', text: '(Empty document)' }], opts);
 }
 
-export async function docxToPdf(docxBytes: Uint8Array): Promise<{ pdf: Uint8Array; html: string }> {
+function rtfToPlainText(rtf: string): string {
+  // Lightweight RTF group/control-word stripper keeping paragraphs & hex escapes
+  let out = '';
+  let skipDepth = 0;
+  let depth = 0;
+  for (let i = 0; i < rtf.length; i++) {
+    const ch = rtf[i];
+    if (ch === '{') {
+      depth++;
+      if (rtf.slice(i + 1, i + 12).match(/^\\\*?\\?(fonttbl|colortbl|stylesheet|info|pict|object|header|footer)/i)) {
+        if (!skipDepth) skipDepth = depth;
+      }
+    } else if (ch === '}') {
+      if (skipDepth === depth) skipDepth = 0;
+      depth = Math.max(0, depth - 1);
+    } else if (skipDepth) {
+      continue;
+    } else if (ch === '\\') {
+      const next = rtf[i + 1];
+      if (!next) break;
+      if (next === "'" && i + 3 < rtf.length) {
+        const hex = parseInt(rtf.slice(i + 2, i + 4), 16);
+        if (!Number.isNaN(hex)) out += String.fromCharCode(hex);
+        i += 3;
+      } else if (next === '\\' || next === '{' || next === '}') {
+        out += next;
+        i++;
+      } else if (next === '~') {
+        out += ' ';
+        i++;
+      } else {
+        const m = rtf.slice(i + 1).match(/^([a-zA-Z]+)(-?\d+)? ?/);
+        if (m) {
+          const word = m[1].toLowerCase();
+          if (word === 'par' || word === 'line') out += '\n';
+          else if (word === 'tab') out += '  ';
+          i += m[0].length;
+        }
+      }
+    } else if (ch !== '\r' && ch !== '\n') {
+      out += ch;
+    }
+  }
+  return out.trim();
+}
+
+export async function docxToPdf(
+  docBytes: Uint8Array,
+  filename = 'document.docx',
+  opts?: Parameters<typeof renderBlocksToPdf>[1]
+): Promise<{ pdf: Uint8Array; html: string }> {
+  if (docBytes.length === 0) {
+    throw new Error('The selected document file is empty.');
+  }
+
+  const isZip = docBytes[0] === 0x50 && docBytes[1] === 0x4b;
+  const isOle2 = docBytes[0] === 0xd0 && docBytes[1] === 0xcf && docBytes[2] === 0x11 && docBytes[3] === 0xe0;
+  const headText = new TextDecoder('utf-8', { fatal: false }).decode(docBytes.subarray(0, Math.min(512, docBytes.length))).trimStart();
+
+  // Handle HTML, RTF, Markdown, and Plain Text documents even when saved with .doc or dropped directly
+  if (headText.startsWith('{\\rtf')) {
+    const full = new TextDecoder('utf-8', { fatal: false }).decode(docBytes);
+    const plain = rtfToPlainText(full);
+    const escaped = plain
+      .split(/\n{2,}/)
+      .map((p) => `<p>${p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br/>')}</p>`)
+      .join('\n');
+    return { pdf: await textToPdf(plain, opts), html: escaped };
+  }
+
+  if (headText.startsWith('<!doctype html') || headText.startsWith('<html') || /\.(html?|xhtml)$/i.test(filename)) {
+    const html = new TextDecoder('utf-8', { fatal: false }).decode(docBytes);
+    return { pdf: await htmlToPdf(html, opts), html };
+  }
+
+  if (/\.(md|markdown)$/i.test(filename)) {
+    const md = new TextDecoder('utf-8', { fatal: false }).decode(docBytes);
+    const { marked } = await import('marked');
+    return { pdf: await markdownToPdf(md, opts), html: await marked.parse(md) };
+  }
+
+  if (/\.txt$/i.test(filename)) {
+    const txt = new TextDecoder('utf-8', { fatal: false }).decode(docBytes);
+    const escaped = `<pre>${txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>`;
+    return { pdf: await textToPdf(txt, opts), html: escaped };
+  }
+
+  if (isOle2) {
+    throw new Error(
+      'Legacy binary Word (.doc OLE2) format cannot be parsed reliably without a server converter. Re-save the file as .docx, .odt, .rtf, or .html in Word/LibreOffice/Google Docs and convert it here cleanly.'
+    );
+  }
+
+  if (!isZip) {
+    // Plain-text fallback when a text file was renamed .doc or lacks extension
+    const asText = new TextDecoder('utf-8', { fatal: false }).decode(docBytes);
+    const printableRatio =
+      asText.replace(/[\x20-\x7E\r\n\t\u00A0-\u024F]/g, '').length / Math.max(1, asText.length);
+    if (printableRatio < 0.12 && asText.trim().length > 0) {
+      const escaped = `<p>${asText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n+/g, '</p><p>')}</p>`;
+      return { pdf: await textToPdf(asText, opts), html: escaped };
+    }
+    throw new Error('Unrecognized document binary. Supported formats: .docx, .odt, .rtf, .md, .html, and .txt.');
+  }
+
+  const { default: JSZip } = await import('jszip');
+  const zip = await JSZip.loadAsync(docBytes);
+
+  // Handle OpenDocument Text (.odt)
+  if (zip.file('content.xml') && !zip.file('word/document.xml')) {
+    const xmlStr = await zip.file('content.xml')!.async('string');
+    const xmlDoc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+    const blocks: DocumentBlock[] = [];
+    const htmlParts: string[] = [];
+    const body = xmlDoc.getElementsByTagName('office:text')[0] ?? xmlDoc.documentElement;
+    for (const el of Array.from(body.querySelectorAll('h, p, list-item'))) {
+      const local = el.localName;
+      const txt = (el.textContent ?? '').trim();
+      if (!txt) continue;
+      if (local === 'h') {
+        blocks.push({ kind: 'h2', text: txt });
+        htmlParts.push(`<h2>${txt}</h2>`);
+      } else if (local === 'list-item') {
+        blocks.push({ kind: 'li', text: txt });
+        htmlParts.push(`<li>${txt}</li>`);
+      } else {
+        blocks.push({ kind: 'p', text: txt });
+        htmlParts.push(`<p>${txt}</p>`);
+      }
+    }
+    if (blocks.length === 0) throw new Error('No readable text content found inside this .odt archive.');
+    return { pdf: await renderBlocksToPdf(blocks, opts), html: htmlParts.join('\n') };
+  }
+
+  // Handle standard OOXML Word (.docx)
+  if (!zip.file('word/document.xml')) {
+    throw new Error('This ZIP archive is not a valid .docx document (missing word/document.xml).');
+  }
+
   const mammothMod = await import('mammoth');
   const mammoth = mammothMod.default ?? mammothMod;
-  const ab = docxBytes.buffer.slice(docxBytes.byteOffset, docxBytes.byteOffset + docxBytes.byteLength) as ArrayBuffer;
-  const res = await mammoth.convertToHtml({ arrayBuffer: ab });
-  const pdf = await htmlToPdf(res.value || '<p>(Empty document)</p>');
-  return { pdf, html: res.value };
+  const ab = docBytes.buffer.slice(docBytes.byteOffset, docBytes.byteOffset + docBytes.byteLength) as ArrayBuffer;
+
+  const res = await mammoth.convertToHtml(
+    { arrayBuffer: ab },
+    {
+      convertImage: mammoth.images.imgElement(async (image) => {
+        try {
+          const b64 = await image.read('base64');
+          return { src: `data:${image.contentType || 'image/png'};base64,${b64}` };
+        } catch {
+          return { src: '', alt: '[Embedded image omitted]' };
+        }
+      }),
+    }
+  );
+
+  let htmlOut = (res.value ?? '').trim();
+
+  // Fallback for DOCX documents using shapes/textboxes (<w:txbxContent>) that Mammoth omits
+  if (!htmlOut) {
+    const docXml = await zip.file('word/document.xml')!.async('string');
+    const parsedXml = new DOMParser().parseFromString(docXml, 'application/xml');
+    const paras = Array.from(parsedXml.getElementsByTagName('w:p'))
+      .map((p) =>
+        Array.from(p.getElementsByTagName('w:t'))
+          .map((t) => t.textContent ?? '')
+          .join('')
+          .trim()
+      )
+      .filter(Boolean);
+    htmlOut = paras.length > 0
+      ? paras.map((p) => `<p>${p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`).join('\n')
+      : '<p>(Empty document)</p>';
+  }
+
+  const pdf = await htmlToPdf(htmlOut, opts);
+  return { pdf, html: htmlOut };
 }
 
 export async function pptxToPdf(pptxBytes: Uint8Array): Promise<{ pdf: Uint8Array; slideCount: number }> {

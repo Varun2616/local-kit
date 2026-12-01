@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
 import { Sidebar } from './components/Sidebar';
 import { ToolHeader } from './components/ToolHeader';
-import { TopBar } from './components/TopBar';
+import { TopBar, type BreadcrumbItem } from './components/TopBar';
 import { useOnlineStatus, usePreferences } from './hooks/usePreferences';
 import { useTheme } from './hooks/useTheme';
 import { CategoryPage } from './pages/CategoryPage';
@@ -90,19 +90,54 @@ export function App() {
         ? TOOL_BY_SLUG[route.slug]?.primaryCategory ?? 'home'
         : 'home';
 
-  const breadcrumb =
+  const breadcrumb: BreadcrumbItem[] =
     route.view === 'home'
-      ? ['LocalKit', 'Workbench']
+      ? [{ label: 'LocalKit', href: '#/', onSelect: navigateHome, current: true }]
       : route.view === 'category'
-        ? ['LocalKit', CATEGORY_MAP[route.category].label]
-        : [
-            'LocalKit',
-            CATEGORY_MAP[TOOL_BY_SLUG[route.slug].primaryCategory].label,
-            TOOL_BY_SLUG[route.slug].name,
-          ];
+        ? [
+            { label: 'LocalKit', href: '#/', onSelect: navigateHome },
+            {
+              label: CATEGORY_MAP[route.category].label,
+              href: `#/c/${route.category}`,
+              onSelect: () => navigateCategory(route.category),
+              current: true,
+            },
+          ]
+        : (() => {
+            const tool = TOOL_BY_SLUG[route.slug];
+            const cat = CATEGORY_MAP[tool.primaryCategory];
+            return [
+              { label: 'LocalKit', href: '#/', onSelect: navigateHome },
+              {
+                label: cat.label,
+                href: `#/c/${cat.id}`,
+                onSelect: () => navigateCategory(cat.id),
+              },
+              {
+                label: tool.name,
+                href: `#/t/${tool.slug}`,
+                onSelect: () => navigateTool(tool.slug),
+                current: true,
+              },
+            ];
+          })();
+
+  const backAction =
+    route.view === 'tool'
+      ? (() => {
+          const cat = CATEGORY_MAP[TOOL_BY_SLUG[route.slug].primaryCategory];
+          return {
+            label: cat.label,
+            href: `#/c/${cat.id}`,
+            onSelect: () => navigateCategory(cat.id),
+          };
+        })()
+      : route.view === 'category'
+        ? { label: 'All Suites', href: '#/', onSelect: navigateHome }
+        : undefined;
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="flex h-dvh w-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Sidebar
         activeCategory={activeCategory}
         collapsed={sidebarCollapsed}
@@ -115,6 +150,7 @@ export function App() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <TopBar
           breadcrumb={breadcrumb}
+          backAction={backAction}
           theme={theme}
           accent={accent}
           sidebarCollapsed={sidebarCollapsed}
@@ -127,7 +163,7 @@ export function App() {
           onOpenCommandPalette={() => setPaletteOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-7 lg:px-10">
           <div className="mx-auto max-w-5xl">
             {route.view === 'home' && (
               <HomePage
@@ -143,22 +179,27 @@ export function App() {
               <CategoryPage
                 category={route.category}
                 favorites={favorites}
+                onOpenHome={navigateHome}
                 onOpenTool={navigateTool}
                 onToggleFavorite={toggleFavorite}
               />
             )}
 
             {route.view === 'tool' && (
-              <div className="space-y-5">
+              <div className="space-y-6">
                 <ToolHeader
                   tool={TOOL_BY_SLUG[route.slug]}
+                  categoryLabel={CATEGORY_MAP[TOOL_BY_SLUG[route.slug].primaryCategory].label}
                   isFavorite={favorites.includes(route.slug)}
+                  onBackToCategory={() =>
+                    navigateCategory(TOOL_BY_SLUG[route.slug].primaryCategory)
+                  }
                   onToggleFavorite={() => toggleFavorite(route.slug)}
                   onReset={() => setResetSeed((s) => s + 1)}
                 />
                 <Suspense
                   fallback={
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 space-y-3">
+                    <div className="lk-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 space-y-3">
                       <div className="h-4 w-44 rounded bg-[var(--bg-muted)] animate-pulse" />
                       <div className="h-28 w-full rounded-lg bg-[var(--bg-muted)]/70 animate-pulse" />
                     </div>

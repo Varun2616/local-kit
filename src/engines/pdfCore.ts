@@ -125,14 +125,22 @@ export async function canvasToUint8Array(
 /** Replace characters outside WinAnsi so pdf-lib StandardFonts never throw. */
 export function toWinAnsiSafe(text: string): string {
   return text
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/\u2013/g, '-')
-    .replace(/\u2014/g, '--')
+    .replace(/\r/g, '')
+    .replace(/\t/g, '  ')
+    .replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '')
+    .replace(/[\u2018\u2019\u201A]/g, "'")
+    .replace(/[\u201C\u201D\u201E]/g, '"')
+    .replace(/[\u2010-\u2013\u2212]/g, '-')
+    .replace(/\u2014|\u2015/g, '--')
     .replace(/\u2026/g, '...')
-    .replace(/\u2022/g, '*')
+    .replace(/[\u2022\u25CF\u25CB\u25AA]/g, '*')
+    .replace(/\u2192/g, '->')
+    .replace(/\u2190/g, '<-')
+    .replace(/\u20AC/g, 'EUR ')
+    .replace(/\u20B9/g, 'Rs. ')
     .replace(/\u00A0/g, ' ')
-    .replace(/[^\x20-\x7E\xA0-\xFF\n\r\t]/g, '?');
+    .replace(/[\x00-\x1F\x7F-\x9F]/g, ' ')
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
 }
 
 export function hexToRgbTuple(hex: string): [number, number, number] {

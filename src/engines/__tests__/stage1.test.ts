@@ -21,8 +21,9 @@ import {
   removePdfMetadata,
   splitPdf,
   stampTextPages,
+  toWinAnsiSafe,
 } from '../pdfCore';
-import { textToPdf } from '../pdfConvert';
+import { docxToPdf, textToPdf } from '../pdfConvert';
 import { protectPdfWithPassword } from '../pdfSecurity';
 
 describe('Stage 1 Catalog & Tool Route Completeness', () => {
@@ -82,6 +83,20 @@ describe('Stage 1 PDF Engine Operations', () => {
     expect(encHeader.startsWith('%PDF-')).toBe(true);
     const encReport = await inspectPdfDeep(encrypted);
     expect(encReport.encrypted).toBe(true);
+  });
+
+  it('sanitizes tabs/CRLF/Unicode cleanly and converts docs without WinAnsi crashes', async () => {
+    expect(toWinAnsiSafe('A\tB\r\nTotal:\u20B9500\u2014ok\u00AD')).toBe('A  B Total:Rs. 500--ok');
+    const complexText = 'Line\twith\ttabs\r\nand ₹1,200 — plus longtoken:' + 'X'.repeat(160);
+    const pdf = await textToPdf(complexText);
+    expect(new TextDecoder().decode(pdf.slice(0, 8)).startsWith('%PDF-')).toBe(true);
+
+    const rtfBytes = new TextEncoder().encode('{\\rtf1\\ansi Hello\\tab World\\par Second line}');
+    const rtfRes = await docxToPdf(rtfBytes, 'notes.rtf');
+    expect(new TextDecoder().decode(rtfRes.pdf.slice(0, 8)).startsWith('%PDF-')).toBe(true);
+
+    const ole2 = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+    await expect(docxToPdf(ole2, 'legacy.doc')).rejects.toThrow(/Legacy binary Word/i);
   });
 });
 

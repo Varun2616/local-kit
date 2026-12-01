@@ -195,15 +195,18 @@ export const PdfConversionSuite: React.FC<{ mode: ConversionMode }> = ({ mode })
         revokeDownloadItems(results);
         setResults([createDownloadItem(out, 'document.pdf', 'application/pdf')]);
       } else if (mode === 'docx-to-pdf') {
-        if (files.length === 0) throw new Error('Drop a .docx file.');
+        if (files.length === 0) throw new Error('Drop a document file (.docx, .odt, .rtf, .md, .html, or .txt).');
         const bytes = new Uint8Array(await files[0].arrayBuffer());
-        const { pdf, html } = await docxToPdf(bytes);
+        const { pdf, html } = await docxToPdf(bytes, files[0].name, {
+          pageSize: preset === 'fit' ? 'a4' : preset,
+          marginPt: Math.max(24, marginPt),
+        });
         setExtractedHtml(html);
         revokeDownloadItems(results);
         setResults([
           createDownloadItem(
             pdf,
-            `${files[0].name.replace(/\.docx$/i, '')}.pdf`,
+            `${files[0].name.replace(/\.(docx|doc|odt|rtf|md|markdown|html?|txt)$/i, '')}.pdf`,
             'application/pdf'
           ),
         ]);
@@ -234,7 +237,7 @@ export const PdfConversionSuite: React.FC<{ mode: ConversionMode }> = ({ mode })
     mode === 'images-to-pdf'
       ? 'image/*'
       : mode === 'docx-to-pdf'
-        ? '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        ? '.docx,.odt,.rtf,.md,.markdown,.html,.htm,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,application/rtf,text/plain,text/html'
         : mode === 'pptx-to-pdf'
           ? '.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation'
           : isTextEditorMode
@@ -252,7 +255,7 @@ export const PdfConversionSuite: React.FC<{ mode: ConversionMode }> = ({ mode })
           mode === 'images-to-pdf'
             ? 'Drop PNG, JPG, or WebP images'
             : mode === 'docx-to-pdf'
-              ? 'Drop a .docx Word document'
+              ? 'Drop a .docx, .odt, .rtf, .md, .html, or .txt document'
               : mode === 'pptx-to-pdf'
                 ? 'Drop a .pptx PowerPoint deck'
                 : isTextEditorMode
@@ -270,41 +273,47 @@ export const PdfConversionSuite: React.FC<{ mode: ConversionMode }> = ({ mode })
         />
       )}
 
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4 text-xs">
-        {mode === 'images-to-pdf' && (
+      <div className="lk-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4 text-xs">
+        {(mode === 'images-to-pdf' ||
+          mode === 'docx-to-pdf' ||
+          mode === 'text-to-pdf' ||
+          mode === 'markdown-to-pdf' ||
+          mode === 'html-to-pdf') && (
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="space-y-1">
               <span className="block font-medium text-[var(--text-secondary)]">Page size</span>
               <select
                 value={preset}
                 onChange={(e) => setPreset(e.target.value as PagePreset)}
-                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-[var(--text-primary)]"
               >
                 <option value="a4">A4</option>
                 <option value="letter">US Letter</option>
                 <option value="legal">Legal</option>
-                <option value="fit">Fit to image size</option>
+                {mode === 'images-to-pdf' && <option value="fit">Fit to image size</option>}
               </select>
             </label>
             <label className="space-y-1">
               <span className="block font-medium text-[var(--text-secondary)]">Margin (pt)</span>
               <input
                 type="number"
-                min={0}
+                min={12}
                 max={120}
                 value={marginPt}
-                onChange={(e) => setMarginPt(Math.max(0, Number(e.target.value)))}
-                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono"
+                onChange={(e) => setMarginPt(Math.max(12, Number(e.target.value)))}
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-[var(--text-primary)]"
               />
             </label>
-            <label className="flex items-end gap-2 pb-1.5">
-              <input
-                type="checkbox"
-                checked={landscape}
-                onChange={(e) => setLandscape(e.target.checked)}
-              />
-              Landscape page
-            </label>
+            {mode === 'images-to-pdf' && (
+              <label className="flex items-end gap-2 pb-2">
+                <input
+                  type="checkbox"
+                  checked={landscape}
+                  onChange={(e) => setLandscape(e.target.checked)}
+                />
+                Landscape page
+              </label>
+            )}
           </div>
         )}
 
