@@ -91,7 +91,7 @@ function tokenizeCss(css: string): RawToken[] {
 function parseCss(css: string): CssNode[] {
   const tokens = tokenizeCss(css);
   let index = 0;
-  const parseNodes = (): CssNode[] => {
+  const parseNodes = (top = false): CssNode[] => {
     const nodes: CssNode[] = [];
     let pending = '';
     const flush = () => {
@@ -120,13 +120,16 @@ function parseCss(css: string): CssNode[] {
         flush();
         continue;
       }
+      // A closing brace. At the top level a stray one is ignored so the rest of
+      // the sheet still formats instead of being silently dropped.
       flush();
+      if (top) continue;
       return nodes;
     }
     flush();
     return nodes;
   };
-  return parseNodes();
+  return parseNodes(true);
 }
 
 const collapse = (value: string): string => value.replace(/\s+/g, ' ').trim();
@@ -194,7 +197,7 @@ function minifyCss(css: string, options: FormatOptions): string {
           return parts ? `${parts.property}:${parts.value}` : collapse(node.raw).replace(/\/\*[\s\S]*?\*\//g, '');
         }
         const children = options.sortProperties ? sortDeclarations(node.children) : node.children;
-        return `${collapse(node.prelude)}{${emit(children, ';').replace(/;+$/, '')}}`;
+        return `${collapse(node.prelude)}{${emit(children, ';').replace(/};/g, '}').replace(/;+$/, '')}}`;
       })
       .filter(Boolean)
       .join(separator);
@@ -284,7 +287,7 @@ const CssFormatter: React.FC = () => {
           ) : (
             <div className="space-y-1.5">
               {warnings.map((rule) => (
-                <div key={rule.property} className="flex items-center justify-between gap-2 rounded-lg border border-[var(--warning)]/40 bg-[var(--warning-soft)] px-2.5 py-1.5">
+                <div key={rule.property} className="flex items-center justify-between gap-2 rounded-lg border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-2.5 py-1.5">
                   <span className="font-mono text-[11px] text-[var(--warning)]">{rule.property}</span>
                   <span className="font-mono text-[10px] text-[var(--text-secondary)]">add {rule.prefix}</span>
                 </div>

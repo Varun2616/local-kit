@@ -131,7 +131,7 @@ const ColorInspector: React.FC = () => {
                 style={{ background: step.hex }}
               />
               <span className={`font-mono text-[10px] tabular-nums ${step.step === 500 ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>{step.step}</span>
-              <span className="font-mono text-[9px] uppercase text-[var(--text-muted)]">{step.hex}</span>
+              <span className="w-full truncate text-center font-mono text-[9px] uppercase text-[var(--text-muted)]">{step.hex}</span>
             </button>
           ))}
         </div>
@@ -212,7 +212,7 @@ const ContrastChecker: React.FC = () => {
             {chips.map((chip) => (
               <div
                 key={chip.label}
-                className={`rounded-lg border px-2.5 py-2 ${chip.pass ? 'border-[var(--success)]/40 bg-[var(--success-soft)]' : 'border-[var(--danger)]/40 bg-[var(--danger-soft)]'}`}
+                className={`rounded-lg border px-2.5 py-2 ${chip.pass ? 'border-[var(--success)]/40 bg-[var(--success)]/10' : 'border-[var(--danger)]/40 bg-[var(--danger-soft)]'}`}
               >
                 <p className={`text-[11px] font-semibold ${chip.pass ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
                   {chip.pass ? 'Pass' : 'Fail'} · {chip.label}
@@ -295,8 +295,8 @@ const PaletteGenerator: React.FC = () => {
                   className="lk-interactive flex h-40 flex-col justify-end p-2.5 text-left"
                   style={{ background: hex, color: readableOn(hex) }}
                 >
-                  <span className="text-[10px] font-medium opacity-80">{roles[i]}</span>
-                  <span className="font-mono text-[11px] uppercase">{hex}</span>
+                  <span className="truncate text-[10px] font-medium opacity-80">{roles[i]}</span>
+                  <span className="truncate font-mono text-[11px] uppercase">{hex}</span>
                 </button>
               ))}
             </div>

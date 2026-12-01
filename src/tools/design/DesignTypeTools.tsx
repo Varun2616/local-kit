@@ -281,7 +281,7 @@ const FontPairing: React.FC = () => {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,330px)]">
       <div className="space-y-4">
-        <Panel title="Specimen" description="Both families ship with or resolve on this machine — nothing is fetched.">
+        <Panel title="Specimen" description="No font is ever downloaded; a family missing on this machine falls back to the next entry in the stack.">
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6">
             <p className="text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">Chapter one</p>
             <h2 className="mt-2 text-[34px] leading-tight text-[var(--text-primary)]" style={{ fontFamily: heading.stack, fontWeight: 600 }}>

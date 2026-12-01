@@ -215,9 +215,9 @@ const MeshBuilder: React.FC = () => {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
       <div className="space-y-4">
-        <div className={`${PREVIEW} h-72`} style={{ backgroundImage: css }} />
+        <div className={`${PREVIEW} h-72`} style={{ background: css }} />
         <div className="grid gap-2 sm:grid-cols-2">
-          <CodeBlock code={`.mesh {\n  background-image: ${css};\n}`} label="CSS" maxHeight={180} />
+          <CodeBlock code={`.mesh {\n  background: ${css};\n}`} label="CSS" maxHeight={180} />
           <CodeBlock code={svg} label="SVG" maxHeight={180} />
         </div>
         <ExportRow busy={busy} error={error} onPng={() => void savePng(svg, 1200, 800, 'localkit-mesh.png')} />
@@ -243,7 +243,7 @@ const MeshBuilder: React.FC = () => {
                     type="button"
                     onClick={() => setBlobs((prev) => (prev.length <= 3 ? prev : prev.filter((_, index) => index !== i)))}
                     disabled={blobs.length <= 3}
-                    className="ml-auto text-[11px] text-[var(--text-muted)] hover:text-[var(--danger)] disabled:opacity-40"
+                    className="lk-interactive ml-auto rounded px-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--danger)] disabled:opacity-40"
                   >
                     Remove
                   </button>
@@ -327,7 +327,13 @@ const BackgroundBuilder: React.FC = () => {
   const grainLayer = `url("${svgToDataUri(noiseSvg(0.9, 3, 0.35, 7))}")`;
   const css = [
     kind === 'solid' ? `background-color: ${colors[0]};` : '',
-    fill ? `background-image: ${grain ? `${grainLayer}, ` : ''}${fill};` : grain ? `background-image: ${grainLayer};` : '',
+    kind === 'mesh'
+      ? `background: ${grain ? `${grainLayer}, ` : ''}${fill};`
+      : fill
+        ? `background-image: ${grain ? `${grainLayer}, ` : ''}${fill};`
+        : grain
+          ? `background-image: ${grainLayer};`
+          : '',
     grain ? `background-size: 300px 300px${fill ? ', auto' : ''};` : '',
   ]
     .filter(Boolean)
@@ -346,6 +352,7 @@ const BackgroundBuilder: React.FC = () => {
           )}
         </div>
         <CodeBlock code={`.bg {\n  ${css.replace(/\n/g, '\n  ')}\n}`} label="CSS" maxHeight={220} />
+        <CodeBlock code={backgroundSvg(kind, colors, angle, blobs, grain)} label="SVG" maxHeight={110} />
         <ExportRow
           busy={busy}
           error={error}
@@ -431,6 +438,7 @@ const PatternBuilder: React.FC = () => {
           style={{ backgroundColor: background, backgroundImage: `url("${cssUrl(css)}")`, backgroundSize: `${size}px ${size}px` }}
         />
         <CodeBlock code={`.pattern {\n  ${css.replace(/\n/g, '\n  ')}\n}`} label="CSS" maxHeight={220} />
+        <CodeBlock code={tile} label="SVG tile" maxHeight={110} />
         <ExportRow busy={busy} error={error} onPng={() => void exportPng()} onSvg={() => downloadBlobImmediate(tile, 'localkit-pattern.svg', 'image/svg+xml')} />
       </div>
       <div className="space-y-4">
@@ -490,6 +498,7 @@ const NoiseBuilder: React.FC = () => {
           ))}
         </div>
         <CodeBlock code={`.grain {\n  ${css.replace(/\n/g, '\n  ')}\n}`} label="CSS" maxHeight={180} />
+        <CodeBlock code={svg} label="SVG" maxHeight={110} />
         <ExportRow
           busy={busy}
           error={error}
@@ -503,7 +512,14 @@ const NoiseBuilder: React.FC = () => {
             <Slider label="Frequency" value={frequency} onChange={setFrequency} min={0.05} max={2} step={0.05} />
             <Slider label="Octaves" value={octaves} onChange={setOctaves} min={1} max={6} />
             <Slider label="Opacity" value={opacity} onChange={setOpacity} min={0} max={1} step={0.05} />
-            <NumberField label="Seed" value={seed} onChange={setSeed} min={1} max={9999} step={1} hint="Seeds the SVG and PNG export; the CSS snippet uses the engine's default seed." />
+            <div className="flex items-end gap-2">
+              <div className="flex-1">
+                <NumberField label="Seed" value={seed} onChange={setSeed} min={1} max={9999} step={1} hint="Seeds the SVG and PNG export; the CSS snippet uses the engine's default seed." />
+              </div>
+              <button type="button" onClick={() => setSeed(Math.floor(mulberry32(seed)() * 9000) + 1)} className={`${BTN} mb-5`}>
+                <Shuffle className="h-3 w-3" /> Randomise
+              </button>
+            </div>
             <Callout tone="info">
               Keep the tile at 300px and repeat it — that is what the snippet does, so the grain never
               blurs when the background scales.

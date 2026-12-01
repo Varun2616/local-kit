@@ -103,6 +103,18 @@ const DesignCssTool = lazy(() =>
   import('../tools/design/DesignCssTools').then((m) => ({ default: m.DesignCssTool }))
 );
 
+const TextSuite = lazy(() =>
+  import('../tools/text/TextSuite').then((m) => ({ default: m.TextSuite }))
+);
+
+const DataSuite = lazy(() =>
+  import('../tools/data/DataSuite').then((m) => ({ default: m.DataSuite }))
+);
+
+const SecuritySuite = lazy(() =>
+  import('../tools/security/SecuritySuite').then((m) => ({ default: m.SecuritySuite }))
+);
+
 const ZipTools = lazy(() =>
   import('../tools/files/ZipTools').then((m) => ({ default: m.ZipTools }))
 );
@@ -599,6 +611,254 @@ export function renderImplementedTool(slug: string): React.ReactNode | null {
       return <DesignCssTool mode="css-formatter" />;
     case 'css-playground':
       return <DesignCssTool mode="css-playground" />;
+
+    // ---- Stage 3 · Text ----
+    case 'bold-text-generator':
+      return <TextSuite mode="bold-text-generator" />;
+    case 'bubble-text':
+      return <TextSuite mode="bubble-text" />;
+    case 'camel-case':
+      return <TextSuite mode="camel-case" />;
+    case 'case-converter':
+      return <TextSuite mode="case-converter" />;
+    case 'character-counter':
+      return <TextSuite mode="character-counter" />;
+    case 'constant-case':
+      return <TextSuite mode="constant-case" />;
+    case 'cursive-text-generator':
+      return <TextSuite mode="cursive-text-generator" />;
+    case 'dot-case':
+      return <TextSuite mode="dot-case" />;
+    case 'duplicate-word-finder':
+      return <TextSuite mode="duplicate-word-finder" />;
+    case 'extract-emails':
+      return <TextSuite mode="extract-emails" />;
+    case 'extract-hashtags':
+      return <TextSuite mode="extract-hashtags" />;
+    case 'extract-mentions':
+      return <TextSuite mode="extract-mentions" />;
+    case 'extract-numbers':
+      return <TextSuite mode="extract-numbers" />;
+    case 'extract-phone-numbers':
+      return <TextSuite mode="extract-phone-numbers" />;
+    case 'extract-urls':
+      return <TextSuite mode="extract-urls" />;
+    case 'fancy-text-generator':
+      return <TextSuite mode="fancy-text-generator" />;
+    case 'fancy-to-plain-text':
+      return <TextSuite mode="fancy-to-plain-text" />;
+    case 'find-replace':
+      return <TextSuite mode="find-replace" />;
+    case 'html-to-markdown':
+      return <TextSuite mode="html-to-markdown" />;
+    case 'italic-text-generator':
+      return <TextSuite mode="italic-text-generator" />;
+    case 'kebab-case':
+      return <TextSuite mode="kebab-case" />;
+    case 'line-counter':
+      return <TextSuite mode="line-counter" />;
+    case 'line-numbers':
+      return <TextSuite mode="line-numbers" />;
+    case 'lowercase':
+      return <TextSuite mode="lowercase" />;
+    case 'markdown-diff':
+      return <TextSuite mode="markdown-diff" />;
+    case 'markdown-editor':
+      return <TextSuite mode="markdown-editor" />;
+    case 'markdown-formatter':
+      return <TextSuite mode="markdown-formatter" />;
+    case 'markdown-link-extractor':
+      return <TextSuite mode="markdown-link-extractor" />;
+    case 'markdown-preview':
+      return <TextSuite mode="markdown-preview" />;
+    case 'markdown-to-html':
+      return <TextSuite mode="markdown-to-html" />;
+    case 'markdown-toc':
+      return <TextSuite mode="markdown-toc" />;
+    case 'paragraph-counter':
+      return <TextSuite mode="paragraph-counter" />;
+    case 'pascal-case':
+      return <TextSuite mode="pascal-case" />;
+    case 'path-case':
+      return <TextSuite mode="path-case" />;
+    case 'reading-time':
+      return <TextSuite mode="reading-time" />;
+    case 'remove-duplicate-lines':
+      return <TextSuite mode="remove-duplicate-lines" />;
+    case 'remove-empty-lines':
+      return <TextSuite mode="remove-empty-lines" />;
+    case 'remove-extra-spaces':
+      return <TextSuite mode="remove-extra-spaces" />;
+    case 'repeated-phrase-finder':
+      return <TextSuite mode="repeated-phrase-finder" />;
+    case 'reverse-lines':
+      return <TextSuite mode="reverse-lines" />;
+    case 'sentence-case':
+      return <TextSuite mode="sentence-case" />;
+    case 'sentence-counter':
+      return <TextSuite mode="sentence-counter" />;
+    case 'shuffle-lines':
+      return <TextSuite mode="shuffle-lines" />;
+    case 'slug-generator':
+      return <TextSuite mode="slug-generator" />;
+    case 'small-caps-text':
+      return <TextSuite mode="small-caps-text" />;
+    case 'smart-quotes':
+      return <TextSuite mode="smart-quotes" />;
+    case 'snake-case':
+      return <TextSuite mode="snake-case" />;
+    case 'sort-lines':
+      return <TextSuite mode="sort-lines" />;
+    case 'strikethrough-text':
+      return <TextSuite mode="strikethrough-text" />;
+    case 'strip-html-tags':
+      return <TextSuite mode="strip-html-tags" />;
+    case 'text-analyzer':
+      return <TextSuite mode="text-analyzer" />;
+    case 'text-cleaner':
+      return <TextSuite mode="text-cleaner" />;
+    case 'text-diff':
+      return <TextSuite mode="text-diff" />;
+    case 'text-redactor':
+      return <TextSuite mode="text-redactor" />;
+    case 'title-case':
+      return <TextSuite mode="title-case" />;
+    case 'trim-whitespace':
+      return <TextSuite mode="trim-whitespace" />;
+    case 'unicode-inspector':
+      return <TextSuite mode="unicode-inspector" />;
+    case 'uppercase':
+      return <TextSuite mode="uppercase" />;
+    case 'upside-down-text':
+      return <TextSuite mode="upside-down-text" />;
+    case 'whitespace-visualizer':
+      return <TextSuite mode="whitespace-visualizer" />;
+    case 'word-counter':
+      return <TextSuite mode="word-counter" />;
+
+    // ---- Stage 3 · Data ----
+    case 'csv-analyzer':
+      return <DataSuite mode="csv-analyzer" />;
+    case 'csv-chart':
+      return <DataSuite mode="csv-chart" />;
+    case 'csv-cleaner':
+      return <DataSuite mode="csv-cleaner" />;
+    case 'csv-delimiter-converter':
+      return <DataSuite mode="csv-delimiter-converter" />;
+    case 'csv-duplicates':
+      return <DataSuite mode="csv-duplicates" />;
+    case 'csv-formatter':
+      return <DataSuite mode="csv-formatter" />;
+    case 'csv-merge-columns':
+      return <DataSuite mode="csv-merge-columns" />;
+    case 'csv-missing':
+      return <DataSuite mode="csv-missing" />;
+    case 'csv-sort-filter':
+      return <DataSuite mode="csv-sort-filter" />;
+    case 'csv-split-column':
+      return <DataSuite mode="csv-split-column" />;
+    case 'csv-studio':
+      return <DataSuite mode="csv-studio" />;
+    case 'csv-to-json':
+      return <DataSuite mode="csv-to-json" />;
+    case 'csv-to-sql':
+      return <DataSuite mode="csv-to-sql" />;
+    case 'csv-to-tsv':
+      return <DataSuite mode="csv-to-tsv" />;
+    case 'csv-validator':
+      return <DataSuite mode="csv-validator" />;
+    case 'json-diff':
+      return <DataSuite mode="json-diff" />;
+    case 'json-escape':
+      return <DataSuite mode="json-escape" />;
+    case 'json-flatten':
+      return <DataSuite mode="json-flatten" />;
+    case 'json-formatter':
+      return <DataSuite mode="json-formatter" />;
+    case 'json-minifier':
+      return <DataSuite mode="json-minifier" />;
+    case 'json-path':
+      return <DataSuite mode="json-path" />;
+    case 'json-schema':
+      return <DataSuite mode="json-schema" />;
+    case 'json-sort-keys':
+      return <DataSuite mode="json-sort-keys" />;
+    case 'json-studio':
+      return <DataSuite mode="json-studio" />;
+    case 'json-to-csv':
+      return <DataSuite mode="json-to-csv" />;
+    case 'json-to-sql':
+      return <DataSuite mode="json-to-sql" />;
+    case 'json-to-typescript':
+      return <DataSuite mode="json-to-typescript" />;
+    case 'json-unescape':
+      return <DataSuite mode="json-unescape" />;
+    case 'json-unflatten':
+      return <DataSuite mode="json-unflatten" />;
+    case 'json-validator':
+      return <DataSuite mode="json-validator" />;
+    case 'json-viewer':
+      return <DataSuite mode="json-viewer" />;
+    case 'mock-csv':
+      return <DataSuite mode="mock-csv" />;
+    case 'mock-data-generator':
+      return <DataSuite mode="mock-data-generator" />;
+    case 'percentile-calculator':
+      return <DataSuite mode="percentile-calculator" />;
+    case 'standard-deviation':
+      return <DataSuite mode="standard-deviation" />;
+    case 'statistics-calculator':
+      return <DataSuite mode="statistics-calculator" />;
+    case 'tsv-to-csv':
+      return <DataSuite mode="tsv-to-csv" />;
+    case 'yaml-json':
+      return <DataSuite mode="yaml-json" />;
+
+    // ---- Stage 3 · Security ----
+    case 'exif-remover':
+      return <ImageInfoTools mode="remove-metadata" />;
+    case 'exif-viewer':
+      return <ImageInfoTools mode="image-metadata" />;
+    case 'encrypt-text':
+      return <SecuritySuite mode="encrypt-text" />;
+    case 'decrypt-text':
+      return <SecuritySuite mode="decrypt-text" />;
+    case 'hash-generator':
+      return <SecuritySuite mode="hash-generator" />;
+    case 'jwt-decoder':
+      return <SecuritySuite mode="jwt-decoder" />;
+    case 'jwt-generator':
+      return <SecuritySuite mode="jwt-generator" />;
+    case 'jwt-inspect':
+      return <SecuritySuite mode="jwt-inspect" />;
+    case 'rsa-key-generator':
+      return <SecuritySuite mode="rsa-key-generator" />;
+    case 'key-pair-generator':
+      return <SecuritySuite mode="key-pair-generator" />;
+    case 'ssh-key-generator':
+      return <SecuritySuite mode="ssh-key-generator" />;
+    case 'password-generator':
+      return <SecuritySuite mode="password-generator" />;
+    case 'passphrase-generator':
+      return <SecuritySuite mode="passphrase-generator" />;
+    case 'pin-generator':
+      return <SecuritySuite mode="pin-generator" />;
+    case 'secret-generator':
+      return <SecuritySuite mode="secret-generator" />;
+    case 'random-string':
+      return <SecuritySuite mode="random-string" />;
+    case 'random-hex':
+      return <SecuritySuite mode="random-hex" />;
+    case 'random-base64':
+      return <SecuritySuite mode="random-base64" />;
+    case 'uuid-generator':
+      return <SecuritySuite mode="uuid-generator" />;
+    case 'nanoid-generator':
+      return <SecuritySuite mode="nanoid-generator" />;
+    case 'totp-generator':
+      return <SecuritySuite mode="totp-generator" />;
+    case 'base64':
+      return <SecuritySuite mode="base64" />;
 
     default:
       return null;

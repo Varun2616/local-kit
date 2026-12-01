@@ -67,9 +67,12 @@ const WebcamTool: React.FC = () => {
   const [deviceId, setDeviceId] = useState(''); const [mirror, setMirror] = useState(true);
   const [countdown, setCountdown] = useState<'0' | '3' | '5'>('0'); const [left, setLeft] = useState<number | null>(null);
   const [shot, setShot] = useState<HTMLCanvasElement | null>(null); const [error, setError] = useState('');
-  const stop = () => { streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null; setStream(null); };
-  useEffect(() => () => {
-    mountedRef.current = false; streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null;
+  const stop = () => { streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null; setStream(null); setLeft(null); };
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false; streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null;
+    };
   }, []);
   useEffect(() => {
     const video = videoRef.current;
@@ -186,6 +189,7 @@ const ScreenshotStudio: React.FC = () => {
   const viewRef = useRef<HTMLCanvasElement>(null);
   const [tool, setTool] = useState<StudioTool>('rect'); const [color, setColor] = useState('#ff3b30'); const [width, setWidth] = useState(4);
   const [label, setLabel] = useState('Note'); const [shapes, setShapes] = useState<Shape[]>([]); const [draft, setDraft] = useState<Shape | null>(null);
+  useEffect(() => { setShapes([]); setDraft(null); }, [source]);
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
       const items = event.clipboardData?.items;
@@ -281,8 +285,7 @@ type AspectId = (typeof ASPECTS)[number]['id'];
 
 const PhotoEditor: React.FC = () => {
   const { files, setFiles, source, error, setError } = useSource();
-  const [rotation, setRotation] = useState(0); const [flipH, setFlipH] = useState(false); const [flipV, setFlipV] = useState(false);
-  const [aspect, setAspect] = useState<AspectId>('original');
+  const [rotation, setRotation] = useState(0); const [flipH, setFlipH] = useState(false); const [flipV, setFlipV] = useState(false); const [aspect, setAspect] = useState<AspectId>('original');
   const [brightness, setBrightness] = useState(0); const [contrast, setContrast] = useState(0);
   const [saturation, setSaturation] = useState(100); const [vignette, setVignette] = useState(0);
   const [windowPct, setWindowPct] = useState(100); const [edited, setEdited] = useState<HTMLCanvasElement | null>(null);
@@ -385,7 +388,7 @@ const ImageViewer: React.FC = () => {
   useEffect(() => {
     setZoom(100); setPan({ x: 0, y: 0 }); setPixel(null);
     if (!source) { setPalette([]); return; }
-    try { setPalette([...new Set(extractPalette(source, 6).map((color) => color.hex))]); }
+    try { setPalette([...new Set(extractPalette(source, 6, Math.max(4, Math.ceil(Math.max(source.width, source.height) / 400))).map((color) => color.hex))]); }
     catch { setPalette([]); }
   }, [source]);
   useEffect(() => {

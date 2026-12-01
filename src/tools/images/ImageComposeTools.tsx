@@ -428,11 +428,12 @@ export const ImageComposeTools: React.FC<{ mode: ComposeMode }> = ({ mode }) => 
             {isStitch && (
               <button
                 type="button"
+                disabled={decoding}
                 onClick={() => {
                   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { numeric: true });
                   setFiles((prev) => [...prev].sort(byName)); setSources((prev) => [...prev].sort(byName));
                 }}
-                className="lk-interactive inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                className="lk-interactive inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-30"
               >
                 <Combine className="h-3.5 w-3.5" />
                 Sort by filename

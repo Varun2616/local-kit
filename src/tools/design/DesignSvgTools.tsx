@@ -62,7 +62,12 @@ const SvgSourceInput: React.FC<{ value: string; onChange: (value: string) => voi
   const [files, setFiles] = useState<File[]>([]);
   const handleFiles = async (next: File[]) => {
     setFiles(next);
-    if (next[0]) onChange(await next[0].text());
+    if (!next[0]) return;
+    try {
+      onChange(await next[0].text());
+    } catch {
+      onChange('');
+    }
   };
   return (
     <div className="space-y-3">

@@ -241,6 +241,16 @@ for (const slug of rawMap.pdf ?? []) IMPLEMENTED_STAGE[slug] = 1;
 for (const slug of rawMap.files ?? []) IMPLEMENTED_STAGE[slug] = 1;
 for (const slug of rawMap.images ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 2;
 for (const slug of rawMap.design ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 2;
+for (const slug of rawMap.data ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
+for (const slug of rawMap.text ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
+for (const slug of rawMap.security ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
+
+/**
+ * Slugs whose UI is not wired yet. They stay honest in the catalogue (reported
+ * as pending) instead of advertising a tool that renders nothing.
+ */
+const PENDING_SLUGS = new Set<string>(['url-cleaner']);
+for (const slug of PENDING_SLUGS) delete IMPLEMENTED_STAGE[slug];
 
 export const IMPLEMENTED_SLUGS = new Set<string>(Object.keys(IMPLEMENTED_STAGE));
 

@@ -14,3 +14,7 @@ You are building **LocalKit** in `/home/mchades/local-kit` — a 100% offline-ca
    - Keep `vite.config.ts` `base` compatible with GitHub Pages deployment (e.g., `base: './'` or repo subpath).
    - Zero external API calls or tracking scripts.
 5. **Track progress honestly:** Read `PROJECT_PLAN.md` and `tools-by-category.json` first, build stage-by-stage, and run `npm run build` / tests after each stage.
+
+## Continuation
+
+Before any new work, read `HANDOFF.md` (build status, architecture, remaining slug lists, verification commands, known landmines). It is the source of truth for what is actually done.

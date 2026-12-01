@@ -1,5 +1,11 @@
 # LocalKit — Personal Offline-First All-in-One Utility Suite
 
+> **Build status (2026-12-01): 324 of 546 tools live.** Stage 1 (PDF 61 + Files 17) and
+> Stage 2 (Images 99 + Design 45) are complete; Stage 3 is complete for Text/Data/Security
+> and has 71 /developer tools still pending; Stage 4 (Media/Utilities/Business/Social, 157 new)
+> has not started. **Read `HANDOFF.md` before changing anything** — it has the architecture,
+> the add-a-tool recipe, the exact remaining slug lists, and the known landmines.
+
 ## 1. Project Vision & Requirements
 - **Owner:** Single personal user on Fedora 44 Workstation (`mchades`).
 - **Purpose:** Replace `jellykit.site` and standalone single-purpose tools (like `lattedit`) with a **100% private, offline-capable Progressive Web App (PWA)** owned by the user, pushed to GitHub, and optionally hosted free on **GitHub Pages** (`$0` forever).

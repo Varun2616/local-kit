@@ -75,7 +75,7 @@ function resizeSmooth(source: HTMLCanvasElement, width: number, height: number):
 }
 
 function squareCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
-  const size = Math.max(source.width, source.height);
+  const size = Math.min(4096, Math.max(source.width, source.height));
   const { canvas, ctx } = createCanvas(size, size, true);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';

@@ -9,6 +9,7 @@ import { downloadBlobImmediate } from '../../utils/download';
 export type InfoMode = 'image-metadata' | 'remove-metadata' | 'image-dimensions';
 
 const GROUPS = ['Container', 'Image', 'Camera', 'Exposure', 'GPS'] as const;
+const EXPOSURE_TAGS = new Set(['ExposureTime', 'FNumber', 'ExposureProgram', 'ISOSpeedRatings', 'ShutterSpeedValue', 'ApertureValue', 'ExposureBiasValue', 'MeteringMode', 'Flash', 'FocalLength', 'FocalLengthIn35mmFilm', 'SceneCaptureType']);
 
 /* ---------------------------- metadata ---------------------------- */
 
@@ -82,7 +83,7 @@ const MetadataTool: React.FC = () => {
           )}
 
           {GROUPS.map((group) => {
-            const fields = report.fields.filter((field) => field.group === group);
+            const fields = report.fields.filter((field) => (field.group === 'Camera' && EXPOSURE_TAGS.has(field.tag) ? 'Exposure' : field.group) === group);
             if (fields.length === 0) return null;
             return (
               <Panel key={group} title={group} description={`${fields.length} field${fields.length === 1 ? '' : 's'}`}>
