@@ -1,0 +1,38 @@
+name: CI Verification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:deploy
+      - name: Smoke test Vite preview & PWA assets
+        run: |
+          npx vite preview --port 4173 --host 127.0.0.1 >/tmp/preview.log 2>&1 &
+          PID=$!
+          trap "kill $PID 2>/dev/null || true" EXIT
+          sleep 2
+          curl -sfI http://127.0.0.1:4173/
+          curl -sfI http://127.0.0.1:4173/manifest.webmanifest
+          curl -sfI http://127.0.0.1:4173/sw.js

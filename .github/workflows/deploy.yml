@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  test-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
       - run: npm run build
+      - run: npm run test:deploy
+      - name: Smoke test preview bundle & PWA endpoints
+        run: |
+          npx vite preview --port 4173 --host 127.0.0.1 >/tmp/preview.log 2>&1 &
+          PID=$!
+          trap "kill $PID 2>/dev/null || true" EXIT
+          sleep 2
+          curl -sfI http://127.0.0.1:4173/
+          curl -sfI http://127.0.0.1:4173/manifest.webmanifest
+          curl -sfI http://127.0.0.1:4173/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -34,7 +46,29 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: test-and-build
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-deployment:
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+      - name: Verify live GitHub Pages deployment
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          echo "Verifying live deployment at $PAGE_URL"
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$PAGE_URL")
+            if [ "$code" = "200" ]; then
+              break
+            fi
+            sleep 3
+          done
+          test "$code" = "200"
+          curl -sfI "${PAGE_URL}manifest.webmanifest"
+          curl -sfI "${PAGE_URL}sw.js"

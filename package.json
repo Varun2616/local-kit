@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc -b --force",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:deploy": "LOCAL_KIT_VERIFY_DIST=1 vitest run src/engines/__tests__/deployment.test.ts",
+    "verify": "npm run typecheck && npm test && npm run build && npm run test:deploy"
   },
   "dependencies": {
     "@fontsource/geist-mono": "^5.3.0",

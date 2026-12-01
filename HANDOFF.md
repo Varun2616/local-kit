@@ -36,18 +36,19 @@ npx vite preview --port 4173 --host 127.0.0.1
 | 4 | `design` | 45 | 45 | ✅ Stage 2 done |
 | 5 | `text` | 68 | 68 | ✅ Stage 3 done |
 | 6 | `data` | 38 | 38 | ✅ Stage 3 done |
-| 7 | `security` | 36 | 35 | ✅ Stage 3 done except `url-cleaner` |
-| 8 | `developer` | 134 | 63 | ⚠️ **71 pending** (63 live ones are slugs shared with text/data/security/design) |
+| 7 | `security` | 36 | 36 | ✅ Stage 3 done |
+| 8 | `developer` | 134 | 134 | ✅ Stage 3 done (`DevCodeSuite` + `DevNetSuite`) |
 | 9 | `media` | 41 | 3 | ❌ pending (3 are shared slugs) |
 | 10 | `utilities` | 90 | 7 | ❌ pending |
 | 11 | `business` | 32 | 1 | ❌ pending |
 | 12 | `social` | 33 | 13 | ❌ pending |
 
-**Unique live tools: 324 / 546.** Remaining new work: **71 developer + 157 stage-4 = 228 tools.**
+**Unique live tools: 395 / 546.** Remaining new work: **151 Stage-4 tools.**
 
 ```
-npm test   → 3 files, 54 tests, all passing
-npm run build → 0 TypeScript errors; shell 98.91 kB gzip; 117 precached entries (4136 KiB)
+npm test        → 5 files, 67 tests (incl. deployment & finance tests), all passing
+npm run verify  → typecheck + test + build + dist/ deployment artifact verification
+npm run build   → 0 TypeScript errors; shell 101.99 kB gzip; 123 precached entries (4271.12 KiB)
 ```
 
 ---
@@ -158,29 +159,24 @@ Notable behaviour worth knowing:
 
 Shared slugs (13) are routed **once**, to the design implementation: `background-generator`, `color-blindness-simulator`, `color-extractor`, `css-pattern-generator`, `favicon-generator`, `image-palette`, `mesh-gradient-generator`, `noise-texture-generator`, `pattern-generator`, `placeholder-image`, `sprite-sheet-generator`, `svg-to-png`, `text-favicon`.
 
-## 6. What is done (Stage 3 — partially)
+## 6. What is done (Stage 3 — complete)
 
 | Suite | File | Modes | Notes |
 |---|---|---|---|
 | Text | `src/tools/text/TextSuite.tsx` + `textSpecs.tsx` | 62 | 47 spec-driven via `TextTransformTool`; special views: stats (7), diff (2), markdown (4, sanitised preview), unicode table, lorem |
 | Data | `src/tools/data/DataSuite.tsx` + `csvToolSpecs.tsx` (3599 lines) | 38 | CSV workbench, SVG charts, JSON tree/formatter/diff/schema/TS/SQL, stats, mock data, YAML |
 | Security | `src/tools/security/SecuritySuite.tsx` | 20 | encrypt/decrypt text, hashes, JWT, RSA/EC/SSH keys, passwords/passphrases/PINs, random, TOTP, base64 |
+| Developer | `src/tools/developer/DevCodeSuite.tsx` + `DevNetSuite.tsx` | 70 | formatters, regex, playgrounds, encoders, SQL/XML/YAML, cURL/HTTP, IP/CIDR/IPv6, cron, semver, git, URLs |
 
 `exif-remover` and `exif-viewer` are routed to the existing `ImageInfoTools` (`remove-metadata` / `image-metadata`) — same operation, no duplicate engine.
 
-**`url-cleaner` is the one security/developer slug with no route.** It is listed in `PENDING_SLUGS` so the catalogue reports it as pending instead of lying. Wire it with the developer suite and remove it from that Set.
-
 ---
 
-## 7. In flight when this handoff was written
+## 7. Ready for Stage 4
 
-Three subagents were still running and **had not written any files** at commit time. If you find untracked files at these paths, they are theirs — inspect, typecheck, and either wire them or delete them; do not assume they are complete:
-
-- `src/tools/developer/DevCodeSuite.tsx` — 37 code tools (ascii, base32/base64/hex/base, browser-info, css/html/sql/xml/yaml formatters, diff, entities, playgrounds, keyboard tester, morse, number bases, og-image, regex family, unicode)
-- `src/tools/developer/DevNetSuite.tsx` — 33 network tools (curl/fetch/axios/httpie, headers, status, IP/CIDR/IPv6, subnet, chmod, cron, semver, query strings, URL family, user-agent, UTM, git/gitignore/github, timestamps)
-- `src/engines/finance.ts`, `src/engines/words.ts`, `src/engines/qr.ts` — stage-4 calculator engines
-
-Their briefs are reproducible from §8 and §9; if the output is missing, regenerate rather than hand-write 70 tools solo.
+- `src/engines/finance.ts` is committed and verified by `src/engines/__tests__/finance.test.ts` (ready for Stage 4 utilities/business calculators).
+- `src/engines/__tests__/deployment.test.ts`, `.github/workflows/ci.yml`, and `.github/workflows/deploy.yml` run automated typecheck, unit tests, offline/stub invariants, `dist/` PWA verification, `vite preview` smoke checks, and post-deploy HTTP 200 verification on GitHub Pages.
+- Remaining Stage 4 engine files to create: `src/engines/words.ts`, `src/engines/qr.ts`, and media audio/video engines.
 
 ---
 
@@ -201,25 +197,7 @@ Delegation that worked well: give each subagent (a) the exact file path(s), (b) 
 
 ## 9. Next steps, in order
 
-### 9.1 Finish `/developer` (71 slugs)
-
-```
-ascii-converter ascii-table axios-generator base32-encoder base64-decode binary-converter
-browser-info chmod-calculator cidr-splitter code-point-converter conventional-commit cron-helper
-css-minifier curl-converter curl-generator diff-checker fetch-generator git-branch-name git-commands
-github-url-parser gitignore-generator hex-decoder hex-encoder html-decode html-entities html-formatter
-html-minifier html-playground http-client http-headers-reference http-status httpie-generator
-ip-converter ip-range-to-cidr ipv6-calculator javascript-playground keyboard-tester mock-json
-morse-code nanoid-generator number-base-converter octal-converter og-image-maker query-string-builder
-query-string-parser regex-escape regex-library regex-match-extractor regex-splitter regex-tester rot13
-semver-calculator semver-parser sql-formatter sql-in-clause sql-insert-generator sql-minifier
-subnet-calculator timestamp-converter unicode-converter unix-timestamp url-cleaner url-decoder
-url-encoder url-parser user-agent utm-builder utm-cleaner xml-formatter xml-validator yaml-formatter
-```
-
-Engine functions already exist for **all** of these in `dev.ts`/`crypto.ts`/`text.ts` — check before writing anything new. Two natural components: `DevCodeSuite` (37) and `DevNetSuite` (33). Then add `developer` to `IMPLEMENTED_STAGE` (stage 3) and update the test totals.
-
-### 9.2 Stage 4 — 157 new slugs (3 sub-stages, do them in this order)
+### 9.1 Stage 4 — 151 new slugs (3 sub-stages, do them in this order)
 
 **A. Utilities + business + social (non-media) — mostly pure UI + `finance.ts`/`units.ts`/`words.ts`/`qr.ts`.**
 Group them: converters (`length/area/volume/weight/speed/time/temperature/bytes/unit`), calculators (loan/EMI/mortgage/interest/ROI/CAGR/inflation/savings/SIP/percentage/tip/split/unit-price/fuel/electricity), date & time (add-days/date-difference/duration/time-calculator/working-days/week-number/relative-time/iso-8601/world-clock/timezone), timers (countdown/stopwatch/pomodoro/timer), random (dice/random-number/random-picker/random-color/random-name), text-numbers (number-to-words/amount-in-words/roman-numerals/scientific), codes (qr-generator/qr-scanner/barcode/ean/upc/vcard-qr/wifi-qr), documents (invoice/quote/receipt/bill/credit-note/proforma/purchase-order/packing-slip/expense-report — generate real printable HTML/PDF via the existing `textToPdf`/`htmlToPdf` path in `pdfConvert.ts`), marketing calculators (CPC/CPM/CTR/ROAS/conversion/markup/margin/break-even/commission), and social image makers (OG/Instagram/LinkedIn/X/YouTube sizes drawn on canvas with `image.ts`).
@@ -228,7 +206,7 @@ Group them: converters (`length/area/volume/weight/speed/time/temperature/bytes/
 
 **C. Media video (~14)** — `video-trim/compress/convert/crop/resize/rotate/speed/frames/thumbnails/to-gif/inspector/mute/extract-audio/gif-maker-media`. This needs **ffmpeg.wasm** (`@ffmpeg/ffmpeg` + `@ffmpeg/core`) and is the one open decision left — see §11.1. Plan: lazy `import()`, single-threaded core (no COOP/COEP needed), and **runtime-cache** the core files instead of precaching them, so the first visit stays ~4 MB.
 
-### 9.3 Final gate
+### 9.2 Final gate
 
 546/546 live · `renderImplementedTool` non-null for every slug · 0 TypeScript errors · all tests green · `vite preview` 200 on `/`, `/sw.js`, `/manifest.webmanifest` · live Pages URL 200 · no "coming soon"/stub strings anywhere.
 
@@ -237,9 +215,10 @@ Group them: converters (`length/area/volume/weight/speed/time/temperature/bytes/
 ## 10. Verification commands
 
 ```bash
+npm run verify                          # typecheck + unit tests + vite build + dist/ deployment tests
 npx tsc -b --force                      # must print nothing
-npm test                                # 54 tests today; grows per stage
-npm run build                           # watch the shell size (~99 kB gzip) and precache count
+npm test                                # 67 tests today; grows per stage
+npm run build                           # watch the shell size (~102 kB gzip) and precache count
 grep -rn "coming soon\|not implemented\|TODO\|FIXME" src   # must stay clean
 grep -rn "fetch(\|XMLHttpRequest\|WebSocket" src/engines src/tools  # must stay clean (offline app)
 ```
