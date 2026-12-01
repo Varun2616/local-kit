@@ -234,6 +234,79 @@ const STAGE2_DESCRIPTIONS: Record<string, string> = {
   'css-playground': 'Live-edit CSS against a sample card with an isolated style scope.',
 };
 
+const STAGE3_DESCRIPTIONS: Record<string, string> = {
+  'ascii-converter': 'Convert text to decimal, hex, or binary ASCII codes and back.',
+  'ascii-table': 'Format delimited rows into aligned ASCII or Unicode box-drawing tables.',
+  'axios-generator': 'Build ready-to-paste Axios request code from HTTP parameters.',
+  'base32-encoder': 'Encode and decode RFC 4648 Base32 strings locally.',
+  'base64-decode': 'Decode standard Base64 or Base64URL payloads to UTF-8 text.',
+  'binary-converter': 'Convert between UTF-8 text and 8-bit binary byte streams.',
+  'browser-info': 'Inspect local viewport, DPR, CPU threads, timezone, and Web API support.',
+  'chmod-calculator': 'Convert between POSIX octal permissions (755) and symbolic modes (rwxr-xr-x).',
+  'cidr-splitter': 'Subdivide an IPv4 CIDR block into smaller subnets cleanly.',
+  'code-point-converter': 'Convert characters to Unicode code points and JS/CSS escape sequences.',
+  'conventional-commit': 'Format Conventional Commits headers with scope and breaking-change footers.',
+  'cron-helper': 'Explain 5-field cron schedules in plain English and list upcoming runs.',
+  'css-minifier': 'Minify CSS stylesheets and optionally sort declarations.',
+  'curl-converter': 'Convert cURL commands into Fetch API, Axios, or HTTPie snippets.',
+  'curl-generator': 'Build properly quoted cURL commands from method, headers, and body.',
+  'diff-checker': 'Compare two text blocks line-by-line with added/removed counts.',
+  'fetch-generator': 'Generate modern JavaScript Fetch API request snippets.',
+  'git-branch-name': 'Sanitize task or issue titles into clean slugged Git branch names.',
+  'git-commands': 'Searchable offline cheat sheet for everyday Git workflows.',
+  'github-url-parser': 'Parse GitHub web and SSH URLs into owner, repo, resource type, and ref.',
+  'gitignore-generator': 'Generate clean .gitignore templates for Node, Python, Go, Rust, and IDEs.',
+  'hex-decoder': 'Decode hexadecimal byte strings back to UTF-8 text.',
+  'hex-encoder': 'Encode UTF-8 text as formatted hexadecimal byte sequences.',
+  'html-decode': 'Decode named and numeric HTML character entities to plain text.',
+  'html-entities': 'Encode or decode HTML special characters and non-ASCII entities.',
+  'html-formatter': 'Pretty-print HTML markup with configurable indentation.',
+  'html-minifier': 'Strip comments and redundant whitespace from HTML documents.',
+  'html-playground': 'Edit HTML and CSS side-by-side with a sandboxed live preview.',
+  'http-client': 'Build and inspect raw HTTP/1.1 wire messages, cURL, Fetch, and Axios offline.',
+  'http-headers-reference': 'Searchable offline reference for standard HTTP request and response headers.',
+  'http-status': 'Look up RFC HTTP status codes, categories, and meanings.',
+  'httpie-generator': 'Generate concise HTTPie CLI commands from request parameters.',
+  'ip-converter': 'Convert IPv4 addresses across dotted decimal, uint32, hex, binary, and IPv6-mapped.',
+  'ip-range-to-cidr': 'Convert an arbitrary start–end IPv4 range into minimal CIDR blocks.',
+  'ipv6-calculator': 'Expand, compress, and compute network/interface IDs for IPv6 prefixes.',
+  'javascript-playground': 'Run JavaScript snippets locally and capture console output and return values.',
+  'keyboard-tester': 'Inspect live DOM KeyboardEvent key, code, keyCode, and modifier flags.',
+  'mock-json': 'Generate deterministic seeded JSON mock arrays from a field schema.',
+  'morse-code': 'Encode plain text to International Morse Code and decode back.',
+  'number-base-converter': 'Convert big integers simultaneously across binary, octal, decimal, hex, and base-36.',
+  'octal-converter': 'Convert between UTF-8 text and octal byte sequences.',
+  'og-image-maker': 'Design 1200×630 Open Graph preview cards and export PNG + meta tags.',
+  'query-string-builder': 'Assemble URL-encoded query strings from key=value pairs.',
+  'query-string-parser': 'Parse URL query strings into decoded parameter tables and JSON.',
+  'regex-escape': 'Escape literal strings safely for inclusion inside regular expressions.',
+  'regex-library': 'Curated offline library of tested regex patterns with live test input.',
+  'regex-match-extractor': 'Extract all regex matches from text as a clean list.',
+  'regex-splitter': 'Split input text across regular expression delimiters.',
+  'regex-tester': 'Test regular expressions with flags and inspect match indices and capture groups.',
+  'rot13': 'Apply symmetric ROT13 letter substitution to text.',
+  'semver-calculator': 'Increment SemVer versions, compare precedence, and test range satisfaction.',
+  'semver-parser': 'Parse SemVer 2.0.0 strings into major, minor, patch, and prerelease parts.',
+  'sql-formatter': 'Format SQL queries with uppercase keywords and clean indentation.',
+  'sql-in-clause': 'Convert lists of IDs or strings into chunked SQL IN (...) predicates.',
+  'sql-insert-generator': 'Generate batched SQL INSERT statements from CSV rows.',
+  'sql-minifier': 'Strip SQL comments and collapse queries to compact single-line statements.',
+  'subnet-calculator': 'Compute network, broadcast, netmask, and usable host range from IPv4 CIDR.',
+  'timestamp-converter': 'Convert Unix epoch timestamps (seconds/ms) and ISO dates.',
+  'unicode-converter': 'Convert text to U+XXXX, JS \\u{...}, and CSS escapes or decode them back.',
+  'unix-timestamp': 'Convert between Unix epoch seconds/milliseconds and human-readable dates.',
+  'url-cleaner': 'Strip tracking parameters (utm_*, fbclid, gclid), fragments, and www prefixes.',
+  'url-decoder': 'Decode percent-encoded URLs and form-encoded query values.',
+  'url-encoder': 'Percent-encode text or full URLs safely using encodeURIComponent/encodeURI.',
+  'url-parser': 'Break any URL into protocol, host, port, pathname, hash, and query params.',
+  'user-agent': 'Parse User-Agent strings into browser, engine, OS, device, and bot signals.',
+  'utm-builder': 'Attach utm_source, utm_medium, utm_campaign, term, and content tags cleanly.',
+  'utm-cleaner': 'Remove all utm_* campaign parameters from a URL.',
+  'xml-formatter': 'Indent and pretty-print XML documents cleanly.',
+  'xml-validator': 'Validate XML well-formedness locally with browser DOMParser.',
+  'yaml-formatter': 'Format and validate YAML documents via lazy-loaded js-yaml.',
+};
+
 const rawMap = rawCatalog as Record<CategoryId, string[]>;
 
 const IMPLEMENTED_STAGE: Record<string, StageNumber> = {};
@@ -244,12 +317,9 @@ for (const slug of rawMap.design ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTE
 for (const slug of rawMap.data ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
 for (const slug of rawMap.text ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
 for (const slug of rawMap.security ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
+for (const slug of rawMap.developer ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
 
-/**
- * Slugs whose UI is not wired yet. They stay honest in the catalogue (reported
- * as pending) instead of advertising a tool that renders nothing.
- */
-const PENDING_SLUGS = new Set<string>(['url-cleaner']);
+const PENDING_SLUGS = new Set<string>([]);
 for (const slug of PENDING_SLUGS) delete IMPLEMENTED_STAGE[slug];
 
 export const IMPLEMENTED_SLUGS = new Set<string>(Object.keys(IMPLEMENTED_STAGE));
@@ -279,6 +349,7 @@ function buildToolCatalog(): ToolMeta[] {
       const description =
         STAGE1_DESCRIPTIONS[slug] ??
         STAGE2_DESCRIPTIONS[slug] ??
+        STAGE3_DESCRIPTIONS[slug] ??
         `Offline client-side ${name.toLowerCase()} utility (scheduled for Stage ${stage}).`;
 
       toolMap.set(slug, {

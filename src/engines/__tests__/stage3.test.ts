@@ -54,12 +54,10 @@ import {
 import { convertTemperature, convertUnit, formatBinaryBytes, gcd, lcm, isPrime, solveQuadratic } from '../units';
 
 describe('Stage 3 catalogue and routes', () => {
-  it('implements every /data, /text and /security tool with a real route', () => {
-    const slugs = [...rawCatalog.data, ...rawCatalog.text, ...rawCatalog.security];
-    expect(slugs.length).toBe(142);
-    // url-cleaner is documented as pending in the catalogue until the developer
-    // suite lands; everything else here must already be live.
-    for (const slug of slugs.filter((s) => s !== 'url-cleaner')) {
+  it('implements every /data, /text, /security and /developer tool with a real route', () => {
+    const slugs = [...rawCatalog.data, ...rawCatalog.text, ...rawCatalog.security, ...rawCatalog.developer];
+    expect(slugs.length).toBe(276);
+    for (const slug of slugs) {
       expect(IMPLEMENTED_SLUGS.has(slug), `${slug} not implemented`).toBe(true);
       expect(TOOL_BY_SLUG[slug]?.implemented, `${slug} meta`).toBe(true);
       expect(renderImplementedTool(slug), `${slug} has no component`).not.toBeNull();
@@ -67,21 +65,16 @@ describe('Stage 3 catalogue and routes', () => {
   });
 
   it('never marks a tool implemented without a component behind it', () => {
-    // The invariant that keeps the catalogue honest: `implemented` means a real
-    // component is routed, never a placeholder. The /developer suite is not yet
-    // wired, so those 134 tools must still be reported as pending.
     for (const tool of ALL_TOOLS.filter((t) => t.implemented)) {
       expect(renderImplementedTool(tool.slug), `${tool.slug} is marked live but has no route`).not.toBeNull();
     }
-    const developerOnly = ALL_TOOLS.filter(
-      (t) => t.primaryCategory === 'developer' && t.categories.length === 1
-    );
-    expect(developerOnly.every((t) => !t.implemented)).toBe(true);
+    const pendingOnly = ALL_TOOLS.filter((t) => !t.implemented);
+    expect(pendingOnly.length).toBe(151);
   });
 
   it('retains the whole 546-tool catalogue', () => {
     expect(ALL_TOOLS.length).toBe(546);
-    expect(ALL_TOOLS.filter((t) => t.implemented).length).toBe(324);
+    expect(ALL_TOOLS.filter((t) => t.implemented).length).toBe(395);
   });
 });
 

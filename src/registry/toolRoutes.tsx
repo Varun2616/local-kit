@@ -115,6 +115,13 @@ const SecuritySuite = lazy(() =>
   import('../tools/security/SecuritySuite').then((m) => ({ default: m.SecuritySuite }))
 );
 
+const DevCodeSuite = lazy(() =>
+  import('../tools/developer/DevCodeSuite').then((m) => ({ default: m.DevCodeSuite }))
+);
+const DevNetSuite = lazy(() =>
+  import('../tools/developer/DevNetSuite').then((m) => ({ default: m.DevNetSuite }))
+);
+
 const ZipTools = lazy(() =>
   import('../tools/files/ZipTools').then((m) => ({ default: m.ZipTools }))
 );
@@ -859,6 +866,149 @@ export function renderImplementedTool(slug: string): React.ReactNode | null {
       return <SecuritySuite mode="totp-generator" />;
     case 'base64':
       return <SecuritySuite mode="base64" />;
+
+    // ---- Stage 3 · Developer (70 new routes; 64 shared with Stage 1–3) ----
+    case 'ascii-converter':
+      return <DevCodeSuite mode="ascii-converter" />;
+    case 'ascii-table':
+      return <DevCodeSuite mode="ascii-table" />;
+    case 'base32-encoder':
+      return <DevCodeSuite mode="base32-encoder" />;
+    case 'base64-decode':
+      return <DevCodeSuite mode="base64-decode" />;
+    case 'binary-converter':
+      return <DevCodeSuite mode="binary-converter" />;
+    case 'browser-info':
+      return <DevCodeSuite mode="browser-info" />;
+    case 'code-point-converter':
+      return <DevCodeSuite mode="code-point-converter" />;
+    case 'css-minifier':
+      return <DevCodeSuite mode="css-minifier" />;
+    case 'diff-checker':
+      return <DevCodeSuite mode="diff-checker" />;
+    case 'hex-decoder':
+      return <DevCodeSuite mode="hex-decoder" />;
+    case 'hex-encoder':
+      return <DevCodeSuite mode="hex-encoder" />;
+    case 'html-decode':
+      return <DevCodeSuite mode="html-decode" />;
+    case 'html-entities':
+      return <DevCodeSuite mode="html-entities" />;
+    case 'html-formatter':
+      return <DevCodeSuite mode="html-formatter" />;
+    case 'html-minifier':
+      return <DevCodeSuite mode="html-minifier" />;
+    case 'html-playground':
+      return <DevCodeSuite mode="html-playground" />;
+    case 'javascript-playground':
+      return <DevCodeSuite mode="javascript-playground" />;
+    case 'keyboard-tester':
+      return <DevCodeSuite mode="keyboard-tester" />;
+    case 'mock-json':
+      return <DevCodeSuite mode="mock-json" />;
+    case 'morse-code':
+      return <DevCodeSuite mode="morse-code" />;
+    case 'number-base-converter':
+      return <DevCodeSuite mode="number-base-converter" />;
+    case 'octal-converter':
+      return <DevCodeSuite mode="octal-converter" />;
+    case 'og-image-maker':
+      return <DevCodeSuite mode="og-image-maker" />;
+    case 'regex-escape':
+      return <DevCodeSuite mode="regex-escape" />;
+    case 'regex-library':
+      return <DevCodeSuite mode="regex-library" />;
+    case 'regex-match-extractor':
+      return <DevCodeSuite mode="regex-match-extractor" />;
+    case 'regex-splitter':
+      return <DevCodeSuite mode="regex-splitter" />;
+    case 'regex-tester':
+      return <DevCodeSuite mode="regex-tester" />;
+    case 'rot13':
+      return <DevCodeSuite mode="rot13" />;
+    case 'sql-formatter':
+      return <DevCodeSuite mode="sql-formatter" />;
+    case 'sql-in-clause':
+      return <DevCodeSuite mode="sql-in-clause" />;
+    case 'sql-insert-generator':
+      return <DevCodeSuite mode="sql-insert-generator" />;
+    case 'sql-minifier':
+      return <DevCodeSuite mode="sql-minifier" />;
+    case 'unicode-converter':
+      return <DevCodeSuite mode="unicode-converter" />;
+    case 'xml-formatter':
+      return <DevCodeSuite mode="xml-formatter" />;
+    case 'xml-validator':
+      return <DevCodeSuite mode="xml-validator" />;
+    case 'yaml-formatter':
+      return <DevCodeSuite mode="yaml-formatter" />;
+
+    case 'axios-generator':
+      return <DevNetSuite mode="axios-generator" />;
+    case 'chmod-calculator':
+      return <DevNetSuite mode="chmod-calculator" />;
+    case 'cidr-splitter':
+      return <DevNetSuite mode="cidr-splitter" />;
+    case 'conventional-commit':
+      return <DevNetSuite mode="conventional-commit" />;
+    case 'cron-helper':
+      return <DevNetSuite mode="cron-helper" />;
+    case 'curl-converter':
+      return <DevNetSuite mode="curl-converter" />;
+    case 'curl-generator':
+      return <DevNetSuite mode="curl-generator" />;
+    case 'fetch-generator':
+      return <DevNetSuite mode="fetch-generator" />;
+    case 'git-branch-name':
+      return <DevNetSuite mode="git-branch-name" />;
+    case 'git-commands':
+      return <DevNetSuite mode="git-commands" />;
+    case 'github-url-parser':
+      return <DevNetSuite mode="github-url-parser" />;
+    case 'gitignore-generator':
+      return <DevNetSuite mode="gitignore-generator" />;
+    case 'http-client':
+      return <DevNetSuite mode="http-client" />;
+    case 'http-headers-reference':
+      return <DevNetSuite mode="http-headers-reference" />;
+    case 'http-status':
+      return <DevNetSuite mode="http-status" />;
+    case 'httpie-generator':
+      return <DevNetSuite mode="httpie-generator" />;
+    case 'ip-converter':
+      return <DevNetSuite mode="ip-converter" />;
+    case 'ip-range-to-cidr':
+      return <DevNetSuite mode="ip-range-to-cidr" />;
+    case 'ipv6-calculator':
+      return <DevNetSuite mode="ipv6-calculator" />;
+    case 'query-string-builder':
+      return <DevNetSuite mode="query-string-builder" />;
+    case 'query-string-parser':
+      return <DevNetSuite mode="query-string-parser" />;
+    case 'semver-calculator':
+      return <DevNetSuite mode="semver-calculator" />;
+    case 'semver-parser':
+      return <DevNetSuite mode="semver-parser" />;
+    case 'subnet-calculator':
+      return <DevNetSuite mode="subnet-calculator" />;
+    case 'timestamp-converter':
+      return <DevNetSuite mode="timestamp-converter" />;
+    case 'unix-timestamp':
+      return <DevNetSuite mode="unix-timestamp" />;
+    case 'url-cleaner':
+      return <DevNetSuite mode="url-cleaner" />;
+    case 'url-decoder':
+      return <DevNetSuite mode="url-decoder" />;
+    case 'url-encoder':
+      return <DevNetSuite mode="url-encoder" />;
+    case 'url-parser':
+      return <DevNetSuite mode="url-parser" />;
+    case 'user-agent':
+      return <DevNetSuite mode="user-agent" />;
+    case 'utm-builder':
+      return <DevNetSuite mode="utm-builder" />;
+    case 'utm-cleaner':
+      return <DevNetSuite mode="utm-cleaner" />;
 
     default:
       return null;
