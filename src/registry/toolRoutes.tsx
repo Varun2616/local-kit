@@ -122,6 +122,30 @@ const DevNetSuite = lazy(() =>
   import('../tools/developer/DevNetSuite').then((m) => ({ default: m.DevNetSuite }))
 );
 
+const UtilitiesConvertMathSuite = lazy(() =>
+  import('../tools/utilities/UtilitiesConvertMathSuite').then((m) => ({
+    default: m.UtilitiesConvertMathSuite,
+  }))
+);
+const UtilitiesDateTimerRandomSuite = lazy(() =>
+  import('../tools/utilities/UtilitiesDateTimerRandomSuite').then((m) => ({
+    default: m.UtilitiesDateTimerRandomSuite,
+  }))
+);
+const FinanceCalculatorsSuite = lazy(() =>
+  import('../tools/utilities/FinanceCalculatorsSuite').then((m) => ({
+    default: m.FinanceCalculatorsSuite,
+  }))
+);
+const BusinessDocsSuite = lazy(() =>
+  import('../tools/business/BusinessDocsSuite').then((m) => ({
+    default: m.BusinessDocsSuite,
+  }))
+);
+const SocialSuite = lazy(() =>
+  import('../tools/social/SocialSuite').then((m) => ({ default: m.SocialSuite }))
+);
+
 const ZipTools = lazy(() =>
   import('../tools/files/ZipTools').then((m) => ({ default: m.ZipTools }))
 );
@@ -1009,6 +1033,238 @@ export function renderImplementedTool(slug: string): React.ReactNode | null {
       return <DevNetSuite mode="utm-builder" />;
     case 'utm-cleaner':
       return <DevNetSuite mode="utm-cleaner" />;
+
+    // ---- Stage 4A · Utilities, Business, Social (113 routes) ----
+    case 'length-converter':
+      return <UtilitiesConvertMathSuite mode="length-converter" />;
+    case 'area-converter':
+      return <UtilitiesConvertMathSuite mode="area-converter" />;
+    case 'volume-converter':
+      return <UtilitiesConvertMathSuite mode="volume-converter" />;
+    case 'weight-converter':
+      return <UtilitiesConvertMathSuite mode="weight-converter" />;
+    case 'speed-converter':
+      return <UtilitiesConvertMathSuite mode="speed-converter" />;
+    case 'temperature-converter':
+      return <UtilitiesConvertMathSuite mode="temperature-converter" />;
+    case 'bytes-converter':
+      return <UtilitiesConvertMathSuite mode="bytes-converter" />;
+    case 'unit-converter':
+      return <UtilitiesConvertMathSuite mode="unit-converter" />;
+    case 'average-calculator':
+      return <UtilitiesConvertMathSuite mode="average-calculator" />;
+    case 'weighted-average':
+      return <UtilitiesConvertMathSuite mode="weighted-average" />;
+    case 'exponent-calculator':
+      return <UtilitiesConvertMathSuite mode="exponent-calculator" />;
+    case 'factorial-calculator':
+      return <UtilitiesConvertMathSuite mode="factorial-calculator" />;
+    case 'fraction-calculator':
+      return <UtilitiesConvertMathSuite mode="fraction-calculator" />;
+    case 'gcd-lcm':
+      return <UtilitiesConvertMathSuite mode="gcd-lcm" />;
+    case 'logarithm-calculator':
+      return <UtilitiesConvertMathSuite mode="logarithm-calculator" />;
+    case 'modulo-calculator':
+      return <UtilitiesConvertMathSuite mode="modulo-calculator" />;
+    case 'percentage-calculator':
+      return <UtilitiesConvertMathSuite mode="percentage-calculator" />;
+    case 'percentage-change':
+      return <UtilitiesConvertMathSuite mode="percentage-change" />;
+    case 'prime-checker':
+      return <UtilitiesConvertMathSuite mode="prime-checker" />;
+    case 'proportion-calculator':
+      return <UtilitiesConvertMathSuite mode="proportion-calculator" />;
+    case 'quadratic-solver':
+      return <UtilitiesConvertMathSuite mode="quadratic-solver" />;
+    case 'ratio-calculator':
+      return <UtilitiesConvertMathSuite mode="ratio-calculator" />;
+    case 'resolution-calculator':
+      return <UtilitiesConvertMathSuite mode="resolution-calculator" />;
+    case 'scientific-calculator':
+      return <UtilitiesConvertMathSuite mode="scientific-calculator" />;
+    case 'number-to-words':
+      return <UtilitiesConvertMathSuite mode="number-to-words" />;
+    case 'amount-in-words':
+      return <UtilitiesConvertMathSuite mode="amount-in-words" />;
+    case 'roman-numerals':
+      return <UtilitiesConvertMathSuite mode="roman-numerals" />;
+
+    case 'add-days':
+      return <UtilitiesDateTimerRandomSuite mode="add-days" />;
+    case 'age-calculator':
+      return <UtilitiesDateTimerRandomSuite mode="age-calculator" />;
+    case 'date-difference':
+      return <UtilitiesDateTimerRandomSuite mode="date-difference" />;
+    case 'duration-calculator':
+      return <UtilitiesDateTimerRandomSuite mode="duration-calculator" />;
+    case 'time-calculator':
+      return <UtilitiesDateTimerRandomSuite mode="time-calculator" />;
+    case 'working-days':
+      return <UtilitiesDateTimerRandomSuite mode="working-days" />;
+    case 'week-number':
+      return <UtilitiesDateTimerRandomSuite mode="week-number" />;
+    case 'relative-time':
+      return <UtilitiesDateTimerRandomSuite mode="relative-time" />;
+    case 'iso-8601-formatter':
+      return <UtilitiesDateTimerRandomSuite mode="iso-8601-formatter" />;
+    case 'timezone-converter':
+      return <UtilitiesDateTimerRandomSuite mode="timezone-converter" />;
+    case 'world-clock':
+      return <UtilitiesDateTimerRandomSuite mode="world-clock" />;
+    case 'countdown-timer':
+      return <UtilitiesDateTimerRandomSuite mode="countdown-timer" />;
+    case 'stopwatch':
+      return <UtilitiesDateTimerRandomSuite mode="stopwatch" />;
+    case 'pomodoro-timer':
+      return <UtilitiesDateTimerRandomSuite mode="pomodoro-timer" />;
+    case 'timer':
+      return <UtilitiesDateTimerRandomSuite mode="timer" />;
+    case 'dice-roller':
+      return <UtilitiesDateTimerRandomSuite mode="dice-roller" />;
+    case 'random-number':
+      return <UtilitiesDateTimerRandomSuite mode="random-number" />;
+    case 'random-picker':
+      return <UtilitiesDateTimerRandomSuite mode="random-picker" />;
+    case 'random-color':
+      return <UtilitiesDateTimerRandomSuite mode="random-color" />;
+    case 'random-name':
+      return <UtilitiesDateTimerRandomSuite mode="random-name" />;
+    case 'qr-generator':
+      return <UtilitiesDateTimerRandomSuite mode="qr-generator" />;
+    case 'qr-scanner':
+      return <UtilitiesDateTimerRandomSuite mode="qr-scanner" />;
+    case 'vcard-qr':
+      return <UtilitiesDateTimerRandomSuite mode="vcard-qr" />;
+    case 'wifi-qr':
+      return <UtilitiesDateTimerRandomSuite mode="wifi-qr" />;
+    case 'barcode-generator':
+      return <UtilitiesDateTimerRandomSuite mode="barcode-generator" />;
+    case 'ean-barcode':
+      return <UtilitiesDateTimerRandomSuite mode="ean-barcode" />;
+    case 'upc-barcode':
+      return <UtilitiesDateTimerRandomSuite mode="upc-barcode" />;
+
+    case 'bmi-calculator':
+      return <FinanceCalculatorsSuite mode="bmi-calculator" />;
+    case 'cagr-calculator':
+      return <FinanceCalculatorsSuite mode="cagr-calculator" />;
+    case 'calorie-calculator':
+      return <FinanceCalculatorsSuite mode="calorie-calculator" />;
+    case 'compound-interest':
+      return <FinanceCalculatorsSuite mode="compound-interest" />;
+    case 'discount-calculator':
+      return <FinanceCalculatorsSuite mode="discount-calculator" />;
+    case 'electricity-cost-calculator':
+      return <FinanceCalculatorsSuite mode="electricity-cost-calculator" />;
+    case 'emi-calculator':
+      return <FinanceCalculatorsSuite mode="emi-calculator" />;
+    case 'freelance-rate-calculator':
+      return <FinanceCalculatorsSuite mode="freelance-rate-calculator" />;
+    case 'fuel-cost-calculator':
+      return <FinanceCalculatorsSuite mode="fuel-cost-calculator" />;
+    case 'inflation-calculator':
+      return <FinanceCalculatorsSuite mode="inflation-calculator" />;
+    case 'loan-calculator':
+      return <FinanceCalculatorsSuite mode="loan-calculator" />;
+    case 'mortgage-calculator':
+      return <FinanceCalculatorsSuite mode="mortgage-calculator" />;
+    case 'pace-calculator':
+      return <FinanceCalculatorsSuite mode="pace-calculator" />;
+    case 'roi-calculator':
+      return <FinanceCalculatorsSuite mode="roi-calculator" />;
+    case 'rule-of-72':
+      return <FinanceCalculatorsSuite mode="rule-of-72" />;
+    case 'salary-calculator':
+      return <FinanceCalculatorsSuite mode="salary-calculator" />;
+    case 'savings-goal':
+      return <FinanceCalculatorsSuite mode="savings-goal" />;
+    case 'simple-interest':
+      return <FinanceCalculatorsSuite mode="simple-interest" />;
+    case 'sip-calculator':
+      return <FinanceCalculatorsSuite mode="sip-calculator" />;
+    case 'split-bill':
+      return <FinanceCalculatorsSuite mode="split-bill" />;
+    case 'tip-calculator':
+      return <FinanceCalculatorsSuite mode="tip-calculator" />;
+    case 'unit-price':
+      return <FinanceCalculatorsSuite mode="unit-price" />;
+    case 'vat-calculator':
+      return <FinanceCalculatorsSuite mode="vat-calculator" />;
+    case 'break-even-calculator':
+      return <FinanceCalculatorsSuite mode="break-even-calculator" />;
+    case 'commission-calculator':
+      return <FinanceCalculatorsSuite mode="commission-calculator" />;
+    case 'conversion-rate':
+      return <FinanceCalculatorsSuite mode="conversion-rate" />;
+    case 'cpc-calculator':
+      return <FinanceCalculatorsSuite mode="cpc-calculator" />;
+    case 'cpm-calculator':
+      return <FinanceCalculatorsSuite mode="cpm-calculator" />;
+    case 'ctr-calculator':
+      return <FinanceCalculatorsSuite mode="ctr-calculator" />;
+    case 'invoice-hours':
+      return <FinanceCalculatorsSuite mode="invoice-hours" />;
+    case 'markup-calculator':
+      return <FinanceCalculatorsSuite mode="markup-calculator" />;
+    case 'profit-margin':
+      return <FinanceCalculatorsSuite mode="profit-margin" />;
+    case 'revenue-calculator':
+      return <FinanceCalculatorsSuite mode="revenue-calculator" />;
+    case 'roas-calculator':
+      return <FinanceCalculatorsSuite mode="roas-calculator" />;
+
+    case 'invoice-generator':
+      return <BusinessDocsSuite mode="invoice-generator" />;
+    case 'quote-generator':
+      return <BusinessDocsSuite mode="quote-generator" />;
+    case 'receipt-generator':
+      return <BusinessDocsSuite mode="receipt-generator" />;
+    case 'bill-generator':
+      return <BusinessDocsSuite mode="bill-generator" />;
+    case 'credit-note':
+      return <BusinessDocsSuite mode="credit-note" />;
+    case 'proforma-invoice':
+      return <BusinessDocsSuite mode="proforma-invoice" />;
+    case 'purchase-order':
+      return <BusinessDocsSuite mode="purchase-order" />;
+    case 'packing-slip':
+      return <BusinessDocsSuite mode="packing-slip" />;
+    case 'expense-report':
+      return <BusinessDocsSuite mode="expense-report" />;
+
+    case 'caption-formatter':
+      return <SocialSuite mode="caption-formatter" />;
+    case 'hashtag-formatter':
+      return <SocialSuite mode="hashtag-formatter" />;
+    case 'line-break-formatter':
+      return <SocialSuite mode="line-break-formatter" />;
+    case 'social-character-counter':
+      return <SocialSuite mode="social-character-counter" />;
+    case 'thread-splitter':
+      return <SocialSuite mode="thread-splitter" />;
+    case 'instagram-post-image':
+      return <SocialSuite mode="instagram-post-image" />;
+    case 'instagram-story-image':
+      return <SocialSuite mode="instagram-story-image" />;
+    case 'linkedin-banner-image':
+      return <SocialSuite mode="linkedin-banner-image" />;
+    case 'linkedin-post-image':
+      return <SocialSuite mode="linkedin-post-image" />;
+    case 'profile-picture-maker':
+      return <SocialSuite mode="profile-picture-maker" />;
+    case 'social-image-maker':
+      return <SocialSuite mode="social-image-maker" />;
+    case 'social-image-resizer':
+      return <SocialSuite mode="social-image-resizer" />;
+    case 'x-header-image':
+      return <SocialSuite mode="x-header-image" />;
+    case 'x-post-image':
+      return <SocialSuite mode="x-post-image" />;
+    case 'youtube-banner-image':
+      return <SocialSuite mode="youtube-banner-image" />;
+    case 'youtube-thumbnail-image':
+      return <SocialSuite mode="youtube-thumbnail-image" />;
 
     default:
       return null;

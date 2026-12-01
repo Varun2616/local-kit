@@ -318,8 +318,11 @@ for (const slug of rawMap.data ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_
 for (const slug of rawMap.text ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
 for (const slug of rawMap.security ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
 for (const slug of rawMap.developer ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 3;
+for (const slug of rawMap.utilities ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 4;
+for (const slug of rawMap.business ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 4;
+for (const slug of rawMap.social ?? []) if (!IMPLEMENTED_STAGE[slug]) IMPLEMENTED_STAGE[slug] = 4;
 
-const PENDING_SLUGS = new Set<string>([]);
+const PENDING_SLUGS = new Set<string>(['metronome', 'noise-generator', 'tone-generator']);
 for (const slug of PENDING_SLUGS) delete IMPLEMENTED_STAGE[slug];
 
 export const IMPLEMENTED_SLUGS = new Set<string>(Object.keys(IMPLEMENTED_STAGE));

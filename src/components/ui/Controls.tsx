@@ -164,7 +164,7 @@ export function NumberField({
   onChange: (value: number) => void;
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | 'any';
   unit?: string;
   hint?: string;
 }) {

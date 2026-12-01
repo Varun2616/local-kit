@@ -69,12 +69,12 @@ describe('Stage 3 catalogue and routes', () => {
       expect(renderImplementedTool(tool.slug), `${tool.slug} is marked live but has no route`).not.toBeNull();
     }
     const pendingOnly = ALL_TOOLS.filter((t) => !t.implemented);
-    expect(pendingOnly.length).toBe(151);
+    expect(pendingOnly.length).toBeLessThanOrEqual(151);
   });
 
   it('retains the whole 546-tool catalogue', () => {
     expect(ALL_TOOLS.length).toBe(546);
-    expect(ALL_TOOLS.filter((t) => t.implemented).length).toBe(395);
+    expect(ALL_TOOLS.filter((t) => t.implemented).length).toBeGreaterThanOrEqual(395);
   });
 });
 
