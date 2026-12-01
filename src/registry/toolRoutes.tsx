@@ -145,6 +145,16 @@ const BusinessDocsSuite = lazy(() =>
 const SocialSuite = lazy(() =>
   import('../tools/social/SocialSuite').then((m) => ({ default: m.SocialSuite }))
 );
+const AudioProcessingSuite = lazy(() =>
+  import('../tools/media/AudioProcessingSuite').then((m) => ({
+    default: m.AudioProcessingSuite,
+  }))
+);
+const AudioGeneratorsRecordersSuite = lazy(() =>
+  import('../tools/media/AudioGeneratorsRecordersSuite').then((m) => ({
+    default: m.AudioGeneratorsRecordersSuite,
+  }))
+);
 
 const ZipTools = lazy(() =>
   import('../tools/files/ZipTools').then((m) => ({ default: m.ZipTools }))
@@ -1265,6 +1275,56 @@ export function renderImplementedTool(slug: string): React.ReactNode | null {
       return <SocialSuite mode="youtube-banner-image" />;
     case 'youtube-thumbnail-image':
       return <SocialSuite mode="youtube-thumbnail-image" />;
+
+    // ---- Stage 4B · Audio Processing, Generators & Recorders (24 routes) ----
+    case 'audio-converter':
+      return <AudioProcessingSuite mode="audio-converter" />;
+    case 'audio-fade':
+      return <AudioProcessingSuite mode="audio-fade" />;
+    case 'audio-inspector':
+      return <AudioProcessingSuite mode="audio-inspector" />;
+    case 'audio-joiner':
+      return <AudioProcessingSuite mode="audio-joiner" />;
+    case 'audio-pitch':
+      return <AudioProcessingSuite mode="audio-pitch" />;
+    case 'audio-spectrogram':
+      return <AudioProcessingSuite mode="audio-spectrogram" />;
+    case 'audio-speed':
+      return <AudioProcessingSuite mode="audio-speed" />;
+    case 'audio-tempo':
+      return <AudioProcessingSuite mode="audio-tempo" />;
+    case 'audio-trimmer':
+      return <AudioProcessingSuite mode="audio-trimmer" />;
+    case 'audio-volume':
+      return <AudioProcessingSuite mode="audio-volume" />;
+    case 'audio-waveform':
+      return <AudioProcessingSuite mode="audio-waveform" />;
+    case 'normalize-audio':
+      return <AudioProcessingSuite mode="normalize-audio" />;
+    case 'remove-silence':
+      return <AudioProcessingSuite mode="remove-silence" />;
+    case 'reverse-audio':
+      return <AudioProcessingSuite mode="reverse-audio" />;
+    case 'stereo-to-mono':
+      return <AudioProcessingSuite mode="stereo-to-mono" />;
+    case 'binaural-beats':
+      return <AudioGeneratorsRecordersSuite mode="binaural-beats" />;
+    case 'dtmf-generator':
+      return <AudioGeneratorsRecordersSuite mode="dtmf-generator" />;
+    case 'frequency-sweep':
+      return <AudioGeneratorsRecordersSuite mode="frequency-sweep" />;
+    case 'metronome':
+      return <AudioGeneratorsRecordersSuite mode="metronome" />;
+    case 'noise-generator':
+      return <AudioGeneratorsRecordersSuite mode="noise-generator" />;
+    case 'tone-generator':
+      return <AudioGeneratorsRecordersSuite mode="tone-generator" />;
+    case 'voice-recorder':
+      return <AudioGeneratorsRecordersSuite mode="voice-recorder" />;
+    case 'webcam-recorder':
+      return <AudioGeneratorsRecordersSuite mode="webcam-recorder" />;
+    case 'screen-recorder':
+      return <AudioGeneratorsRecordersSuite mode="screen-recorder" />;
 
     default:
       return null;

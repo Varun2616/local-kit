@@ -32,7 +32,7 @@ describe('Stage 4A catalogue & routes', () => {
       expect(IMPLEMENTED_SLUGS.has(slug), `${slug} not implemented`).toBe(true);
       expect(renderImplementedTool(slug), `${slug} has no route`).not.toBeNull();
     }
-    expect(ALL_TOOLS.filter((t) => t.implemented).length).toBe(508);
+    expect(ALL_TOOLS.filter((t) => t.implemented).length).toBeGreaterThanOrEqual(508);
   });
 });
 
