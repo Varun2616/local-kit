@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a broken tool, conversion error, or responsive layout bug
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Affected tool / route
+      description: Example /t/docx-to-pdf or Home Workbench
+      placeholder: /t/docx-to-pdf
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Browser & device
+      options:
+        - Desktop Chrome / Chromium
+        - Desktop Firefox
+        - Desktop Safari
+        - Mobile Android / iOS
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include input file type (e.g. .docx, .mp4, .pdf) and any visible error message.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open LocalKit -> Suite -> Tool
+        2. Upload file ...
+        3. Click Run / Export
+    validations:
+      required: true

@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest an offline tool improvement or format addition
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: category
+    attributes:
+      label: Target suite
+      placeholder: PDF Suite, Media, Developer, Utilities...
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Describe the enhancement
+      description: Note how it works 100% locally in the browser without external APIs.
+    validations:
+      required: true
