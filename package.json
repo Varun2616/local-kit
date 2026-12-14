@@ -21,7 +21,7 @@
     "@types/js-yaml": "^4.0.9",
     "gifenc": "^1.0.3",
     "gifuct-js": "^2.1.2",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.6.0",
     "jsbarcode": "^3.12.3",
     "jsqr": "^1.4.0",
     "jszip": "^3.10.2",
