@@ -201,10 +201,11 @@ async function safeUnlink(ffmpeg: FFmpeg, path: string): Promise<void> {
   }
 }
 
-export async function execVideoCommand(
-  inputFile: File,
+/** Runs one FFmpeg command over one or more input files and returns its single output file. */
+export async function execMediaCommand(
+  inputFiles: File[],
   outputExt: string,
-  buildArgs: (inputName: string, outputName: string) => string[],
+  buildArgs: (inputNames: string[], outputName: string) => string[],
   onProgress?: (ratio: number, message?: string) => void,
 ): Promise<{ data: Uint8Array; mimeType: string; log: string }> {
   const ffmpeg = await getFFmpeg(onProgress);
@@ -220,14 +221,14 @@ export async function execVideoCommand(
   ffmpeg.on('progress', progListener);
 
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const inExt = getExtension(inputFile.name, 'mp4');
-  const inputName = `in-${id}.${inExt}`;
+  const inputNames = inputFiles.map((file, n) => `in${n}-${id}.${getExtension(file.name, 'mp4')}`);
   const outputName = `out-${id}.${outputExt}`;
 
   try {
-    await ffmpeg.writeFile(inputName, await fileToUint8Array(inputFile));
-    const args = buildArgs(inputName, outputName);
-    const exitCode = await ffmpeg.exec(args);
+    for (const [n, file] of inputFiles.entries()) {
+      await ffmpeg.writeFile(inputNames[n], await fileToUint8Array(file));
+    }
+    const exitCode = await ffmpeg.exec(buildArgs(inputNames, outputName));
     if (exitCode !== 0) {
       throw new Error(`FFmpeg exited with status ${exitCode}. Last log: ${logs.slice(-4).join(' | ')}`);
     }
@@ -243,9 +244,17 @@ export async function execVideoCommand(
   } finally {
     ffmpeg.off('log', logListener);
     ffmpeg.off('progress', progListener);
-    await safeUnlink(ffmpeg, inputName);
-    await safeUnlink(ffmpeg, outputName);
+    for (const name of [...inputNames, outputName]) await safeUnlink(ffmpeg, name);
   }
+}
+
+export function execVideoCommand(
+  inputFile: File,
+  outputExt: string,
+  buildArgs: (inputName: string, outputName: string) => string[],
+  onProgress?: (ratio: number, message?: string) => void,
+): Promise<{ data: Uint8Array; mimeType: string; log: string }> {
+  return execMediaCommand([inputFile], outputExt, ([input], output) => buildArgs(input, output), onProgress);
 }
 
 export async function inspectVideoStreams(
