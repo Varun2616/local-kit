@@ -8,7 +8,7 @@ Last updated: 2026-12-01 · branch `main` · repo `Varun2616/local-kit`
 
 ## 1. What this is
 
-A 100% offline, zero-upload PWA that implements all **552 tools** from `tools-by-category.json` across 12 categories. React 19 + TypeScript (strict) + Vite + Tailwind v4 + `vite-plugin-pwa`. Every operation runs in the browser; there is no backend, no analytics, and no network call anywhere in `src/` (verified by grep).
+A 100% offline, zero-upload PWA that implements all **601 tools** from `tools-by-category.json` across 12 categories. React 19 + TypeScript (strict) + Vite + Tailwind v4 + `vite-plugin-pwa`. Every operation runs in the browser; there is no backend, no analytics, and no network call anywhere in `src/` (verified by grep).
 
 **Live site:** https://varun2616.github.io/local-kit/ — GitHub Pages, `build_type: workflow`, deploys on every push to `main` via `.github/workflows/deploy.yml`. Last deploy at the time of writing: success.
 
@@ -39,12 +39,12 @@ npx vite preview --port 4173 --host 127.0.0.1
 | 6 | `data` | 38 | 38 | ✅ Stage 3 done |
 | 7 | `security` | 36 | 36 | ✅ Stage 3 done |
 | 8 | `developer` | 134 | 134 | ✅ Stage 3 done (`DevCodeSuite` + `DevNetSuite`) |
-| 9 | `media` | 47 | 47 | ✅ Audio DSP + FFmpeg WASM + offline speech-to-text |
+| 9 | `media` | 96 | 96 | ✅ Audio DSP + FFmpeg WASM + speech-to-text + format converters |
 | 10 | `utilities` | 90 | 90 | ✅ Stage 4A/4B done |
 | 11 | `business` | 32 | 32 | ✅ Stage 4A done |
 | 12 | `social` | 33 | 33 | ✅ Stage 4A done |
 
-**Unique live tools: 552 / 552 (100% complete across all 12 categories). Zero placeholder stubs.**
+**Unique live tools: 601 / 601 (100% complete across all 12 categories). Zero placeholder stubs.**
 
 ```
 npm test        → 8 files, 82 tests (Stages 1–4C, finance & deployment), all passing
@@ -92,7 +92,7 @@ export const FooSuite: React.FC<{ mode: FooMode }> = ({ mode }) => { /* switch *
 
 ### 3.3 The catalogue
 
-`src/registry/catalog.ts` builds `ALL_TOOLS` (552) from `tools-by-category.json` and decides `implemented` + `stage` from `IMPLEMENTED_STAGE`:
+`src/registry/catalog.ts` builds `ALL_TOOLS` (601) from `tools-by-category.json` and decides `implemented` + `stage` from `IMPLEMENTED_STAGE`:
 
 ```ts
 for (const slug of rawMap.pdf ?? [])      IMPLEMENTED_STAGE[slug] = 1;
@@ -209,7 +209,7 @@ Group them: converters (`length/area/volume/weight/speed/time/temperature/bytes/
 
 ### 9.2 Final gate
 
-552/552 live · `renderImplementedTool` non-null for every slug · 0 TypeScript errors · all tests green · `vite preview` 200 on `/`, `/sw.js`, `/manifest.webmanifest` · live Pages URL 200 · no "coming soon"/stub strings anywhere.
+601/601 live · `renderImplementedTool` non-null for every slug · 0 TypeScript errors · all tests green · `vite preview` 200 on `/`, `/sw.js`, `/manifest.webmanifest` · live Pages URL 200 · no "coming soon"/stub strings anywhere.
 
 ---
 
@@ -259,7 +259,7 @@ Runtime: `js-yaml` (YAML in `/data`), `gifenc` + `gifuct-js` (GIF encode/decode 
 
 ## 13. Definition of done for the whole project
 
-- 552/552 slugs routed to real components; `IMPLEMENTED_SLUGS.size === 552`; every category stage ≤ 4.
+- 601/601 slugs routed to real components; `IMPLEMENTED_SLUGS.size === 601`; every category stage ≤ 4.
 - No slug renders a placeholder; nothing says "coming soon".
 - `tsc -b` clean, `npm run build` clean, tests cover each engine's core operations and the catalogue invariants.
 - Offline audit: load once, go offline, every visited tool still works (Workbox precache covers shell + all lazy chunks; any runtime-cached asset like ffmpeg core must be documented).
@@ -274,3 +274,10 @@ Six `media` tools share one screen, `src/tools/media/TranscribeSuite.tsx`: `vide
 - **No outside requests at runtime.** The worker sets `allowRemoteModels = false` and points ONNX Runtime at bundled files; without `wasmPaths` the library falls back to a public CDN.
 - **Offline:** the service worker stores the model and `ort-wasm*` on first use (`speech-model-cache`); they are kept out of the precache.
 - **Windowing:** 30 s windows; a sentence cut by the window edge is dropped and heard again from its start. Silence is skipped because Whisper invents text for it.
+
+## Media converters (added 2026-12-28)
+
+- **46 "X to Y" tools** come from one table, `src/registry/mediaConversions.ts`. To add one, add it there and to `media` in `tools-by-category.json`; the route, description and screen (`src/tools/media/MediaConvertSuite.tsx`) follow from it.
+- **`video-joiner`, `add-audio-to-video`, `add-subtitles-to-video`** share `src/tools/media/MediaCombineSuite.tsx`.
+- **Commands** live in `src/engines/convert.ts`. H.264 4:2:0 video is copied into MP4/MOV/MKV instead of re-encoded; everything else is re-encoded.
+- **`useMediaJob`** owns progress, results and Stop. Stop shuts FFmpeg down, because a running command cannot be interrupted any other way.

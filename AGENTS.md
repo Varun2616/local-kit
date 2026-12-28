@@ -1,10 +1,10 @@
 # Workspace Instructions (`local-kit`)
 
-You are building **LocalKit** in `/home/mchades/local-kit` — a 100% offline-capable React + TypeScript + Vite + Tailwind CSS PWA implementing every tool from `tools-by-category.json` (`552` unique tools across `12` categories).
+You are building **LocalKit** in `/home/mchades/local-kit` — a 100% offline-capable React + TypeScript + Vite + Tailwind CSS PWA implementing every tool from `tools-by-category.json` (`601` unique tools across `12` categories).
 
 ## Non-Negotiable Engineering Rules
 1. **No placeholder stubs:** Never mark a tool as implemented if it shows "Coming soon" or fake output. Every registered tool must perform real client-side processing.
-2. **Reuse shared engines:** Group related tools around clean parameterized engines (e.g., `src/engines/pdf.ts`, `src/engines/image.ts`, `src/engines/data.ts`) rather than duplicating logic across 552 files.
+2. **Reuse shared engines:** Group related tools around clean parameterized engines (e.g., `src/engines/pdf.ts`, `src/engines/image.ts`, `src/engines/data.ts`) rather than duplicating logic across 601 files.
 3. **Protect 8 GB RAM (`7.43 GiB` usable on this Fedora 44 laptop):**
    - Lazy-load every tool route and heavy library (`pdfjs-dist`, `pdf-lib`, `jszip`, `@ffmpeg/ffmpeg`).
    - Always revoke `Blob` / `ObjectURL` handles and dispose canvases/buffers after export.
