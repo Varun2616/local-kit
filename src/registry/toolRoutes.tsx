@@ -1,4 +1,5 @@
 import React, { lazy } from 'react';
+import { MEDIA_CONVERSIONS } from './mediaConversions';
 
 const PdfViewerSuite = lazy(() =>
   import('../tools/pdf/PdfViewerSuite').then((m) => ({ default: m.PdfViewerSuite }))
@@ -161,6 +162,9 @@ const MediaVideoSuite = lazy(() =>
   }))
 );
 
+const MediaConvertSuite = lazy(() =>
+  import('../tools/media/MediaConvertSuite').then((m) => ({ default: m.MediaConvertSuite }))
+);
 const TranscribeSuite = lazy(() =>
   import('../tools/media/TranscribeSuite').then((m) => ({ default: m.TranscribeSuite }))
 );
@@ -187,6 +191,9 @@ const BatchImageContactSheetTools = lazy(() =>
 );
 
 export function renderImplementedTool(slug: string): React.ReactNode | null {
+  const conversion = MEDIA_CONVERSIONS[slug];
+  if (conversion) return <MediaConvertSuite key={slug} {...conversion} />;
+
   switch (slug) {
     // PDF Viewer / Presenter / Screenshot (3)
     case 'pdf-viewer':

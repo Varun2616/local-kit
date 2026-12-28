@@ -190,6 +190,12 @@ export function containerMimeType(ext: string): string {
       return 'audio/mp4';
     case 'ogg':
       return 'audio/ogg';
+    case 'flac':
+      return 'audio/flac';
+    case 'srt':
+      return 'application/x-subrip';
+    case 'vtt':
+      return 'text/vtt';
     default:
       return 'application/octet-stream';
   }

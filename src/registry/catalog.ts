@@ -1,6 +1,7 @@
 import rawCatalog from '../../tools-by-category.json';
 import type { CategoryId, CategoryMeta, StageNumber, ToolMeta } from '../types/tool';
 import { slugToTitle } from '../utils/format';
+import { MEDIA_CONVERSIONS, describeConversion } from './mediaConversions';
 import { STAGE4_DESCRIPTIONS } from './stage4Descriptions';
 
 export const CATEGORIES: CategoryMeta[] = [
@@ -356,6 +357,7 @@ function buildToolCatalog(): ToolMeta[] {
         STAGE2_DESCRIPTIONS[slug] ??
         STAGE3_DESCRIPTIONS[slug] ??
         STAGE4_DESCRIPTIONS[slug] ??
+        (MEDIA_CONVERSIONS[slug] && describeConversion(MEDIA_CONVERSIONS[slug])) ??
         `Offline client-side ${name.toLowerCase()} tool running 100% locally in your browser.`;
 
       toolMap.set(slug, {
