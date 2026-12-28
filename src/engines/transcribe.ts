@@ -9,9 +9,6 @@ export const SPEECH_WINDOW_SECONDS = 30;
 /** Folder under public/models, filled by scripts/fetch-model.mjs. */
 export const SPEECH_MODEL_ID = 'whisper-base-27a07b4b';
 
-/** FFmpeg WebAssembly holds the whole file inside a 2 GB address space. */
-const MAX_INPUT_BYTES = 1.5 * 1024 ** 3;
-
 export const SPEECH_LANGUAGES =
   'en zh de es ru ko fr ja pt tr pl ca nl ar sv it id hi fi vi he uk el ms cs ro da hu ta no th ur hr bg lt la mi ml cy sk te fa lv bn sr az sl kn et mk br eu is hy ne mn bs kk sq sw gl mr pa si km sn yo so af oc ka be tg sd gu am yi lo uz fo ht ps tk nn mt sa lb my bo tl mg as tt haw ln ha ba jw su'.split(
     ' '
@@ -175,9 +172,6 @@ export async function extractSpeechAudio(
   file: File,
   onProgress?: (ratio: number, message?: string) => void
 ): Promise<Int16Array> {
-  if (file.size > MAX_INPUT_BYTES) {
-    throw new Error('This file is over 1.5 GB, which is too large to open in the browser. Split it first.');
-  }
   try {
     const { data } = await execVideoCommand(
       file,

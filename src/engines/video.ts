@@ -66,7 +66,13 @@ export function releaseFFmpeg(): void {
   ffmpegLoadingPromise = null;
 }
 
+/** FFmpeg WebAssembly holds the whole file inside a 2 GB address space. */
+const MAX_INPUT_BYTES = 1.5 * 1024 ** 3;
+
 export async function fileToUint8Array(file: File | Blob): Promise<Uint8Array> {
+  if (file.size > MAX_INPUT_BYTES) {
+    throw new Error('This file is over 1.5 GB, which is too large to open in the browser. Split it first.');
+  }
   return new Uint8Array(await file.arrayBuffer());
 }
 
@@ -201,6 +207,16 @@ async function safeUnlink(ffmpeg: FFmpeg, path: string): Promise<void> {
   }
 }
 
+/** Plain words for the failures people can act on; null for anything else. */
+export function explainFailure(log: string): string | null {
+  if (/Invalid data found when processing input|moov atom not found/.test(log)) {
+    return 'This file is damaged, or it is not really the format its name says.';
+  }
+  const kind = /'[^'\n]*:([avs])(?::\d+)?'[^\n]*matches no streams/.exec(log)?.[1];
+  if (!kind) return null;
+  return `This file has no ${{ a: 'audio', v: 'video', s: 'subtitle' }[kind]} track.`;
+}
+
 /** Runs one FFmpeg command over one or more input files and returns its single output file. */
 export async function execMediaCommand(
   inputFiles: File[],
@@ -230,7 +246,10 @@ export async function execMediaCommand(
     }
     const exitCode = await ffmpeg.exec(buildArgs(inputNames, outputName));
     if (exitCode !== 0) {
-      throw new Error(`FFmpeg exited with status ${exitCode}. Last log: ${logs.slice(-4).join(' | ')}`);
+      throw new Error(
+        explainFailure(logs.join('\n')) ??
+          `FFmpeg exited with status ${exitCode}. Last log: ${logs.slice(-4).join(' | ')}`,
+      );
     }
     const raw = await ffmpeg.readFile(outputName);
     if (!(raw instanceof Uint8Array)) {
