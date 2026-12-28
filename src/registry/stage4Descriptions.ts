@@ -164,4 +164,7 @@ export const STAGE4_DESCRIPTIONS: Record<string, string> = {
   'video-transcriber': 'Transcribe the speech in any video to text on your device, in 99 languages.',
   'voice-to-text': 'Record your voice or drop a voice note and get the text, processed on your device.',
   'webm-to-text': 'Write out the speech in a WebM recording as text, SRT, or VTT without uploading it.',
+  'add-audio-to-video': 'Put music or a voice-over on a video, replacing or mixing with its own sound, offline.',
+  'add-subtitles-to-video': 'Add an SRT or VTT file to a video as subtitles that viewers can switch on and off.',
+  'video-joiner': 'Join several videos into one MP4 on your device, even when their sizes differ.',
 };

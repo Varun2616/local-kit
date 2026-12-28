@@ -1,9 +1,9 @@
 /**
- * Format conversion for video, audio and subtitle files, run by the
+ * Format conversion, joining and track adding for video, audio and subtitle files, run by the
  * FFmpeg engine in video.ts. Video that already fits the new container is copied, not re-encoded.
  */
 import { isAudioTarget, isSubtitleTarget, type ConversionTarget } from '../registry/mediaConversions';
-import { execVideoCommand, inspectVideoStreams, type VideoStreamSummary } from './video';
+import { execMediaCommand, execVideoCommand, inspectVideoStreams, type VideoStreamSummary } from './video';
 
 export type ConvertQuality = 'high' | 'balanced' | 'small';
 type Progress = (ratio: number, message?: string) => void;
@@ -89,4 +89,102 @@ export async function convertMedia(
   else if (to === 'gif') args = gifArgs(quality);
   else args = videoArgs(to, quality, await inspectVideoStreams(file, onProgress));
   return execVideoCommand(file, to, (i, o) => ['-i', i, ...args, o], onProgress);
+}
+
+/* ------------------------------------------------------------------ */
+/* Several inputs                                                      */
+/* ------------------------------------------------------------------ */
+
+/** Displayed frame size: phones store portrait video sideways with a rotation note. */
+export function displaySize(info: Pick<VideoStreamSummary, 'resolution' | 'rawLog'>): [number, number] {
+  const [w, h] = info.resolution.split('x').map(Number);
+  if (!w || !h) throw new Error('One of these files has no video track.');
+  const angle = Number(/rotation of (-?\d+(?:\.\d+)?) degrees/.exec(info.rawLog)?.[1] ?? 0);
+  const even = (value: number) => Math.max(2, value & ~1);
+  return Math.abs(Math.round(angle)) % 180 === 90 ? [even(h), even(w)] : [even(w), even(h)];
+}
+
+/** Fits every clip into the first clip's frame and gives silent clips a quiet track. */
+export function buildJoinFilter(clips: { hasAudio: boolean }[], [w, h]: [number, number]): string {
+  const parts = clips.flatMap((clip, i) => [
+    `[${i}:v:0]scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v${i}]`,
+    // concat pads short sound with silence up to the length of the clip.
+    clip.hasAudio
+      ? `[${i}:a:0]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo[a${i}]`
+      : `anullsrc=r=44100:cl=stereo,atrim=duration=0.1,aformat=sample_fmts=fltp[a${i}]`,
+  ]);
+  const inputs = clips.map((_, i) => `[v${i}][a${i}]`).join('');
+  return `${parts.join(';')};${inputs}concat=n=${clips.length}:v=1:a=1[v][a]`;
+}
+
+export async function joinVideos(files: File[], quality: ConvertQuality, onProgress?: Progress): Promise<Output> {
+  if (files.length < 2) throw new Error('Add at least two videos to join.');
+  const infos: VideoStreamSummary[] = [];
+  for (const file of files) infos.push(await inspectVideoStreams(file, onProgress));
+  const sizes = infos.map(displaySize);
+  const filter = buildJoinFilter(infos.map((i) => ({ hasAudio: i.audioCodec !== 'None' })), sizes[0]);
+  return execMediaCommand(
+    files,
+    'mp4',
+    (inputs, o) => [
+      ...inputs.flatMap((i) => ['-i', i]),
+      '-filter_complex', filter, '-map', '[v]', '-map', '[a]',
+      ...h264Args(quality), ...aacArgs(quality), '-movflags', '+faststart', o,
+    ],
+    onProgress
+  );
+}
+
+const isWebmVideo = (info: VideoStreamSummary) => ['vp8', 'vp9'].includes(codecOf(info.videoCodec));
+
+/** Lays a sound file under a video: as its only sound, or mixed with the sound already there. */
+export async function addAudioToVideo(
+  video: File,
+  audio: File,
+  options: { keepOriginal: boolean; volume: number },
+  onProgress?: Progress
+): Promise<Output & { ext: string }> {
+  const info = await inspectVideoStreams(video, onProgress);
+  const webm = isWebmVideo(info);
+  const mix = options.keepOriginal && info.audioCodec !== 'None';
+  // apad runs forever and -shortest stops with the picture, so the video keeps its full length.
+  const music = `[1:a:0]volume=${options.volume / 100},apad`;
+  const filter = mix
+    ? `${music}[m];[0:a:0]apad[s];[s][m]amix=inputs=2:normalize=0[a]`
+    : `${music}[a]`;
+  const videoCodec = webm || canCopyVideo(info) ? ['-c:v', 'copy'] : ['-vf', EVEN_SIZE, ...h264Args('balanced')];
+  const ext = webm ? 'webm' : 'mp4';
+  const output = await execMediaCommand(
+    [video, audio],
+    ext,
+    ([v, a], o) => [
+      '-i', v, '-i', a, '-filter_complex', filter, '-map', '0:v:0', '-map', '[a]',
+      ...videoCodec, ...(webm ? vorbisArgs('balanced') : aacArgs('balanced')), '-shortest', o,
+    ],
+    onProgress
+  );
+  return { ...output, ext };
+}
+
+/** Adds subtitles as a track that viewers can turn on and off; picture and sound stay untouched. */
+export async function addSubtitlesToVideo(
+  video: File,
+  subtitles: File,
+  onProgress?: Progress
+): Promise<Output & { ext: string }> {
+  const info = await inspectVideoStreams(video, onProgress);
+  const webm = isWebmVideo(info);
+  const ext = webm ? 'webm' : 'mp4';
+  const videoCodec = webm || canCopyVideo(info) ? ['-c:v', 'copy'] : ['-vf', EVEN_SIZE, ...h264Args('balanced')];
+  const audioCodec = webm || codecOf(info.audioCodec) === 'aac' ? ['-c:a', 'copy'] : aacArgs('balanced');
+  const output = await execMediaCommand(
+    [video, subtitles],
+    ext,
+    ([v, s], o) => [
+      '-i', v, '-i', s, '-map', '0:v:0', '-map', '0:a:0?', '-map', '1:s:0',
+      ...videoCodec, ...audioCodec, '-c:s', webm ? 'webvtt' : 'mov_text', '-disposition:s:0', 'default', o,
+    ],
+    onProgress
+  );
+  return { ...output, ext };
 }

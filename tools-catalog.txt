@@ -552,6 +552,8 @@ voice-to-text
 webm-to-text
 3gp-to-mp4
 aac-to-mp3
+add-audio-to-video
+add-subtitles-to-video
 amr-to-mp3
 ass-to-srt
 avi-to-mp3
@@ -585,6 +587,7 @@ ogg-to-mp3
 ogg-to-wav
 opus-to-mp3
 srt-to-vtt
+video-joiner
 vtt-to-srt
 wav-to-flac
 wav-to-m4a

@@ -42,8 +42,8 @@ describe('Stage 2 catalogue and route completeness', () => {
     }
   });
 
-  it('keeps the full 598-tool catalogue intact after the Stage 2 merge', () => {
-    expect(ALL_TOOLS.length).toBe(598);
+  it('keeps the full 601-tool catalogue intact after the Stage 2 merge', () => {
+    expect(ALL_TOOLS.length).toBe(601);
     const stage2 = ALL_TOOLS.filter((t) => t.stage === 2);
     expect(stage2.length).toBeGreaterThan(0);
     expect(stage2.every((t) => t.implemented)).toBe(true);

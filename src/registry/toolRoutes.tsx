@@ -165,6 +165,9 @@ const MediaVideoSuite = lazy(() =>
 const MediaConvertSuite = lazy(() =>
   import('../tools/media/MediaConvertSuite').then((m) => ({ default: m.MediaConvertSuite }))
 );
+const MediaCombineSuite = lazy(() =>
+  import('../tools/media/MediaCombineSuite').then((m) => ({ default: m.MediaCombineSuite }))
+);
 const TranscribeSuite = lazy(() =>
   import('../tools/media/TranscribeSuite').then((m) => ({ default: m.TranscribeSuite }))
 );
@@ -1382,6 +1385,13 @@ export function renderImplementedTool(slug: string): React.ReactNode | null {
       return <TranscribeSuite mode="voice-to-text" />;
     case 'webm-to-text':
       return <TranscribeSuite mode="webm-to-text" />;
+
+    case 'add-audio-to-video':
+      return <MediaCombineSuite mode="add-audio-to-video" />;
+    case 'add-subtitles-to-video':
+      return <MediaCombineSuite mode="add-subtitles-to-video" />;
+    case 'video-joiner':
+      return <MediaCombineSuite mode="video-joiner" />;
 
     default:
       return null;

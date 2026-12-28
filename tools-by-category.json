@@ -677,6 +677,8 @@
   "media": [
     "3gp-to-mp4",
     "aac-to-mp3",
+    "add-audio-to-video",
+    "add-subtitles-to-video",
     "amr-to-mp3",
     "ass-to-srt",
     "audio-converter",
@@ -745,6 +747,7 @@
     "video-crop",
     "video-frames",
     "video-inspector",
+    "video-joiner",
     "video-resize",
     "video-rotate",
     "video-speed",
