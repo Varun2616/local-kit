@@ -806,7 +806,7 @@ const YamlFormatterView: React.FC = () => {
           </div>
         </Panel>
         <Panel title="Formatted YAML" actions={<CopyButton text={output} />}>
-          {error ? <ErrorCallout message={error} /> : <CodeBlock code={output} maxHeight={350} />}
+          {error ? <ErrorCallout message={error} /> : <CodeBlock label="YAML" code={output} maxHeight={350} />}
         </Panel>
       </Grid2>
     </div>

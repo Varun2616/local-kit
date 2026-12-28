@@ -417,7 +417,7 @@ export const CodeBlock: React.FC<{
   label?: string;
   maxHeight?: number;
   language?: string;
-}> = ({ code, label, maxHeight = 260, language = 'css' }) => (
+}> = ({ code, label, maxHeight = 260, language = 'text' }) => (
   <div className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
     <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-1.5">
       <span className="font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
