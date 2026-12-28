@@ -25,7 +25,9 @@
 | **Utilities** | 90 | Unit & bytes converters, scientific/quadratic/prime math, date/timezone calculators, QR/Wi-Fi/vCard/Barcode generators & scanners, timers, metronome |
 | **Business** | 32 | Invoices, receipts, quotes, purchase orders, credit notes & packing slips (PDF export), EMI/loan/ROI/CAGR/margin/ROAS/CPC/CPM calculators |
 | **Social** | 33 | Instagram/X/LinkedIn/YouTube image makers & batch resizers, thread splitter, caption/hashtag/line-break formatters, platform character counters |
-| **Media** | 41 | Web Audio DSP (trim, fade, WSOLA tempo/pitch shift, silence gate, STFT spectrogram, WAV export), tone/noise/DTMF generators, voice/webcam/screen recorders, FFmpeg WASM video suite |
+| **Media** | 96 | Web Audio DSP (trim, fade, WSOLA tempo/pitch shift, silence gate, STFT spectrogram, WAV export), tone/noise/DTMF generators, voice/webcam/screen recorders, FFmpeg WASM video suite |
+
+Some tools appear in more than one suite, so the suite counts add up to more than 601. Video and speech tools download their engine the first time you use them; after that, they work offline too.
 
 ---
 
