@@ -72,8 +72,8 @@ describe('Stage 3 catalogue and routes', () => {
     expect(pendingOnly.length).toBeLessThanOrEqual(151);
   });
 
-  it('retains the whole 546-tool catalogue', () => {
-    expect(ALL_TOOLS.length).toBe(546);
+  it('retains the whole 552-tool catalogue', () => {
+    expect(ALL_TOOLS.length).toBe(552);
     expect(ALL_TOOLS.filter((t) => t.implemented).length).toBeGreaterThanOrEqual(395);
   });
 });

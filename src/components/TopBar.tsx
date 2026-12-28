@@ -11,6 +11,7 @@ import {
   Wifi,
   WifiOff,
 } from 'lucide-react';
+import { ALL_TOOLS } from '../registry/catalog';
 import type { AccentId, ThemeMode } from '../types/tool';
 
 const ACCENT_OPTIONS: { id: AccentId; label: string; swatch: string }[] = [
@@ -142,7 +143,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           aria-label="Search tools"
         >
           <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-          <span className="hidden sm:inline">Search 546 tools…</span>
+          <span className="hidden sm:inline">Search {ALL_TOOLS.length} tools…</span>
           <kbd className="hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] md:inline-block">
             Ctrl K
           </kbd>

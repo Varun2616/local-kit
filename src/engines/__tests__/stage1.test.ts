@@ -27,8 +27,8 @@ import { docxToPdf, textToPdf } from '../pdfConvert';
 import { protectPdfWithPassword } from '../pdfSecurity';
 
 describe('Stage 1 Catalog & Tool Route Completeness', () => {
-  it('registers all 546 unique tools across 12 categories', () => {
-    expect(ALL_TOOLS.length).toBe(546);
+  it('registers all 552 unique tools across 12 categories', () => {
+    expect(ALL_TOOLS.length).toBe(552);
   });
 
   it('implements all 61 pdf tools and 17 files tools with zero missing routes', () => {

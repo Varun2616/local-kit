@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ALL_TOOLS } from '../../registry/catalog';
+import { SPEECH_MODEL_ID } from '../transcribe';
 import { renderImplementedTool } from '../../registry/toolRoutes';
 
 const ROOT = path.resolve(__dirname, '../../..');
@@ -133,6 +134,18 @@ describe.runIf(verifyDist)('Built Deployment Artifact & PWA Verification (dist/)
     expect(swContent).toMatch(/engine-pdfjs-[A-Za-z0-9_-]+\.js/);
     expect(swContent).toMatch(/engine-jszip-[A-Za-z0-9_-]+\.js/);
     expect(swContent).toMatch(/pdf\.worker\.min-[A-Za-z0-9_-]+\.mjs/);
+  });
+
+  it('ships the speech model and runtime itself, cached on first use instead of precached', () => {
+    const models = path.join(DIST, 'models', SPEECH_MODEL_ID);
+    for (const file of ['config.json', 'onnx/encoder_model_quantized.onnx', 'onnx/decoder_model_merged_quantized.onnx']) {
+      expect(fs.existsSync(path.join(models, file)), `Missing model file ${file}`).toBe(true);
+    }
+    const assets = fs.readdirSync(path.join(DIST, 'assets'));
+    expect(assets.filter((f) => /^ort-wasm.*\.wasm$/.test(f))).toHaveLength(1);
+    const swContent = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
+    expect(swContent).toContain('speech-model-cache');
+    expect(swContent).not.toMatch(/ort-wasm-simd-threaded-[A-Za-z0-9_-]+\.wasm/);
   });
 
   it('keeps the main entry JS bundle compact (heavy engines remain lazy-loaded)', () => {

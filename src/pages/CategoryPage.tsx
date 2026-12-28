@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Search, Star } from 'lucide-react';
-import { CATEGORY_MAP, getToolsForCategory } from '../registry/catalog';
+import { ALL_TOOLS, CATEGORY_MAP, getToolsForCategory } from '../registry/catalog';
 import type { CategoryId } from '../types/tool';
 
 interface CategoryPageProps {
@@ -81,7 +81,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
         <div className="lk-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-8 text-center">
           <p className="text-sm font-medium text-[var(--text-primary)]">No matching tools in {meta.label}</p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Try clearing the filter or press Ctrl+K to search across all 546 tools.
+            Try clearing the filter or press Ctrl+K to search across all {ALL_TOOLS.length} tools.
           </p>
         </div>
       ) : (

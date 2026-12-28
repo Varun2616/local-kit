@@ -8,7 +8,7 @@ Last updated: 2026-12-01 · branch `main` · repo `Varun2616/local-kit`
 
 ## 1. What this is
 
-A 100% offline, zero-upload PWA that implements all **546 tools** from `tools-by-category.json` across 12 categories. React 19 + TypeScript (strict) + Vite + Tailwind v4 + `vite-plugin-pwa`. Every operation runs in the browser; there is no backend, no analytics, and no network call anywhere in `src/` (verified by grep).
+A 100% offline, zero-upload PWA that implements all **552 tools** from `tools-by-category.json` across 12 categories. React 19 + TypeScript (strict) + Vite + Tailwind v4 + `vite-plugin-pwa`. Every operation runs in the browser; there is no backend, no analytics, and no network call anywhere in `src/` (verified by grep).
 
 **Live site:** https://varun2616.github.io/local-kit/ — GitHub Pages, `build_type: workflow`, deploys on every push to `main` via `.github/workflows/deploy.yml`. Last deploy at the time of writing: success.
 
@@ -39,12 +39,12 @@ npx vite preview --port 4173 --host 127.0.0.1
 | 6 | `data` | 38 | 38 | ✅ Stage 3 done |
 | 7 | `security` | 36 | 36 | ✅ Stage 3 done |
 | 8 | `developer` | 134 | 134 | ✅ Stage 3 done (`DevCodeSuite` + `DevNetSuite`) |
-| 9 | `media` | 41 | 41 | ✅ Stage 4B/4C done (Audio DSP + FFmpeg WASM) |
+| 9 | `media` | 47 | 47 | ✅ Audio DSP + FFmpeg WASM + offline speech-to-text |
 | 10 | `utilities` | 90 | 90 | ✅ Stage 4A/4B done |
 | 11 | `business` | 32 | 32 | ✅ Stage 4A done |
 | 12 | `social` | 33 | 33 | ✅ Stage 4A done |
 
-**Unique live tools: 546 / 546 (100% complete across all 12 categories). Zero placeholder stubs.**
+**Unique live tools: 552 / 552 (100% complete across all 12 categories). Zero placeholder stubs.**
 
 ```
 npm test        → 8 files, 82 tests (Stages 1–4C, finance & deployment), all passing
@@ -92,7 +92,7 @@ export const FooSuite: React.FC<{ mode: FooMode }> = ({ mode }) => { /* switch *
 
 ### 3.3 The catalogue
 
-`src/registry/catalog.ts` builds `ALL_TOOLS` (546) from `tools-by-category.json` and decides `implemented` + `stage` from `IMPLEMENTED_STAGE`:
+`src/registry/catalog.ts` builds `ALL_TOOLS` (552) from `tools-by-category.json` and decides `implemented` + `stage` from `IMPLEMENTED_STAGE`:
 
 ```ts
 for (const slug of rawMap.pdf ?? [])      IMPLEMENTED_STAGE[slug] = 1;
@@ -209,7 +209,7 @@ Group them: converters (`length/area/volume/weight/speed/time/temperature/bytes/
 
 ### 9.2 Final gate
 
-546/546 live · `renderImplementedTool` non-null for every slug · 0 TypeScript errors · all tests green · `vite preview` 200 on `/`, `/sw.js`, `/manifest.webmanifest` · live Pages URL 200 · no "coming soon"/stub strings anywhere.
+552/552 live · `renderImplementedTool` non-null for every slug · 0 TypeScript errors · all tests green · `vite preview` 200 on `/`, `/sw.js`, `/manifest.webmanifest` · live Pages URL 200 · no "coming soon"/stub strings anywhere.
 
 ---
 
@@ -259,8 +259,18 @@ Runtime: `js-yaml` (YAML in `/data`), `gifenc` + `gifuct-js` (GIF encode/decode 
 
 ## 13. Definition of done for the whole project
 
-- 546/546 slugs routed to real components; `IMPLEMENTED_SLUGS.size === 546`; every category stage ≤ 4.
+- 552/552 slugs routed to real components; `IMPLEMENTED_SLUGS.size === 552`; every category stage ≤ 4.
 - No slug renders a placeholder; nothing says "coming soon".
 - `tsc -b` clean, `npm run build` clean, tests cover each engine's core operations and the catalogue invariants.
 - Offline audit: load once, go offline, every visited tool still works (Workbox precache covers shell + all lazy chunks; any runtime-cached asset like ffmpeg core must be documented).
 - Pages deploy green and the live URL serves the current build.
+
+## Speech-to-text tools (added 2026-12-28)
+
+Six `media` tools share one screen, `src/tools/media/TranscribeSuite.tsx`: `video-transcriber`, `webm-to-text`, `mp4-to-text`, `audio-to-text`, `voice-to-text`, `subtitle-generator`.
+
+- **Flow:** `extractSpeechAudio` (FFmpeg → mono 16 kHz PCM, then FFmpeg is shut down to free memory) → `src/engines/transcribe.worker.ts` (Whisper base, 8-bit, via `@huggingface/transformers` on the CPU) → segments → TXT / SRT / VTT.
+- **Model files are not in git.** `scripts/fetch-model.mjs` runs before `dev` and `build`, downloads a pinned revision (~80 MB) into `public/models/` and checks each SHA-256. The first build needs internet. To change the model, update `REVISION` and the hashes there and `SPEECH_MODEL_ID` in `src/engines/transcribe.ts`.
+- **No outside requests at runtime.** The worker sets `allowRemoteModels = false` and points ONNX Runtime at bundled files; without `wasmPaths` the library falls back to a public CDN.
+- **Offline:** the service worker stores the model and `ort-wasm*` on first use (`speech-model-cache`); they are kept out of the precache.
+- **Windowing:** 30 s windows; a sentence cut by the window edge is dropped and heard again from its start. Silence is skipped because Whisper invents text for it.

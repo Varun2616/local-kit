@@ -12,10 +12,10 @@ import {
   parseFfmpegStreamInfo,
 } from '../video';
 
-describe('Stage 4C final completion (546/546) & video engine helpers', () => {
-  it('reaches 546/546 implemented tools across all 12 categories with zero pending tools', () => {
-    expect(ALL_TOOLS).toHaveLength(546);
-    expect(IMPLEMENTED_SLUGS.size).toBe(546);
+describe('Stage 4C final completion (552/552) & video engine helpers', () => {
+  it('reaches 552/552 implemented tools across all 12 categories with zero pending tools', () => {
+    expect(ALL_TOOLS).toHaveLength(552);
+    expect(IMPLEMENTED_SLUGS.size).toBe(552);
     expect(ALL_TOOLS.every((t) => t.implemented)).toBe(true);
 
     for (const tool of ALL_TOOLS) {

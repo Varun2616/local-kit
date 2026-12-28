@@ -36,7 +36,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,mjs,wasm}'],
-        globIgnores: ['**/*ffmpeg-core*'],
+        globIgnores: ['**/*ffmpeg-core*', '**/ort-wasm*'],
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         runtimeCaching: [
           {
@@ -50,6 +50,15 @@ export default defineConfig({
               },
             },
           },
+          {
+            // Speech model (~80 MB) and its runtime, stored on first use of a transcription tool.
+            urlPattern: /\/models\/whisper-|\/ort-wasm/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'speech-model-cache',
+              expiration: { maxEntries: 12 },
+            },
+          },
         ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
@@ -57,6 +66,13 @@ export default defineConfig({
       },
     }),
   ],
+  resolve: {
+    alias: {
+      // Speech-to-text runs on the CPU build only; the WebGPU build would ship another 27 MB.
+      'onnxruntime-web/webgpu': 'onnxruntime-web/wasm',
+    },
+  },
+  worker: { format: 'es' },
   optimizeDeps: {
     exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/core'],
   },

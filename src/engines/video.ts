@@ -59,6 +59,13 @@ export async function getFFmpeg(onProgress?: (ratio: number, message?: string) =
   return ffmpegLoadingPromise;
 }
 
+/** Shuts FFmpeg down to free its memory; the next call to getFFmpeg starts it again. */
+export function releaseFFmpeg(): void {
+  ffmpegSingleton?.terminate();
+  ffmpegSingleton = null;
+  ffmpegLoadingPromise = null;
+}
+
 export async function fileToUint8Array(file: File | Blob): Promise<Uint8Array> {
   return new Uint8Array(await file.arrayBuffer());
 }

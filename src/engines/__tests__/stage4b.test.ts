@@ -55,7 +55,7 @@ const STAGE_4B_SLUGS = [
 
 describe('Stage 4B audio DSP engine & catalog', () => {
   it('reaches at least 532 implemented tools with routes for all 24 audio/recorder tools', () => {
-    expect(ALL_TOOLS).toHaveLength(546);
+    expect(ALL_TOOLS).toHaveLength(552);
     for (const slug of STAGE_4B_SLUGS) {
       expect(IMPLEMENTED_SLUGS.has(slug), `${slug} not implemented`).toBe(true);
       expect(renderImplementedTool(slug), `${slug} has no route`).not.toBeNull();

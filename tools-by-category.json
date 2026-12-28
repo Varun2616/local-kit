@@ -683,6 +683,7 @@
     "audio-spectrogram",
     "audio-speed",
     "audio-tempo",
+    "audio-to-text",
     "audio-trimmer",
     "audio-volume",
     "audio-waveform",
@@ -694,6 +695,7 @@
     "gif-maker",
     "gif-maker-media",
     "metronome",
+    "mp4-to-text",
     "mute-video",
     "noise-generator",
     "normalize-audio",
@@ -701,6 +703,7 @@
     "reverse-audio",
     "screen-recorder",
     "stereo-to-mono",
+    "subtitle-generator",
     "tone-generator",
     "video-compress",
     "video-converter",
@@ -712,9 +715,12 @@
     "video-speed",
     "video-thumbnails",
     "video-to-gif",
+    "video-transcriber",
     "video-trim",
     "voice-recorder",
+    "voice-to-text",
     "webcam-photo",
-    "webcam-recorder"
+    "webcam-recorder",
+    "webm-to-text"
   ]
 }

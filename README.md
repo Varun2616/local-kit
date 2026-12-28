@@ -4,13 +4,13 @@
 [![Deploy LocalKit to GitHub Pages](https://github.com/Varun2616/local-kit/actions/workflows/deploy.yml/badge.svg)](https://github.com/Varun2616/local-kit/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-**546 offline-capable browser tools across 12 suites — processed 100% in local memory with zero uploads, zero tracking, and offline PWA support.**
+**552 offline-capable browser tools across 12 suites — processed 100% in local memory with zero uploads, zero tracking, and offline PWA support.**
 
 **Live App:** [varun2616.github.io/local-kit](https://varun2616.github.io/local-kit/)
 
 ---
 
-## Tool Suites (`546 / 546` Live)
+## Tool Suites (`552 / 552` Live)
 
 | Suite | Tools | Capabilities |
 |---|---:|---|
@@ -35,6 +35,7 @@
 - **Lazy-Loaded Heavy Engines:** Heavy WASM and document libraries (`pdf-lib`, `pdfjs-dist`, `jszip`, `mammoth`, `marked`, `qrcode`, `jsqr`, `jsbarcode`, `@ffmpeg/ffmpeg`) are isolated behind dynamic imports in `src/engines/`, keeping the initial shell bundle compact.
 - **Zero-Network Invariants:** Every pull request and build runs [deployment.test.ts](src/engines/__tests__/deployment.test.ts), verifying zero outbound `fetch` / `XMLHttpRequest` / `WebSocket` calls inside `src/engines/` and `src/tools/`, zero external CDN references in `index.html`, and zero placeholder stubs.
 - **PWA Offline Caching:** Workbox precaches the app shell, fonts, tool chunks, and PDF worker; `@ffmpeg/core` (~30 MB WASM) is bundled locally and runtime-cached with `CacheFirst` on first use.
+- **Offline Speech-to-Text:** The transcription and subtitle tools run [Whisper base](https://huggingface.co/onnx-community/whisper-base) (OpenAI, Apache-2.0) in a Web Worker. The model (~80 MB) is fetched and checksum-verified before `dev` / `build`, served from the app's own origin, and cached on first use.
 
 ---
 

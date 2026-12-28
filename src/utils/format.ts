@@ -32,6 +32,8 @@ export function slugToTitle(slug: string): string {
     ['avif', 'AVIF'],
     ['bmp', 'BMP'],
     ['gif', 'GIF'],
+    ['mp4', 'MP4'],
+    ['webm', 'WebM'],
     ['html', 'HTML'],
     ['css', 'CSS'],
     ['csv', 'CSV'],

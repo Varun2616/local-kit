@@ -544,3 +544,9 @@ caption-formatter
 line-break-formatter
 hashtag-formatter
 thread-splitter
+audio-to-text
+mp4-to-text
+subtitle-generator
+video-transcriber
+voice-to-text
+webm-to-text

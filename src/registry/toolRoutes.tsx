@@ -161,6 +161,9 @@ const MediaVideoSuite = lazy(() =>
   }))
 );
 
+const TranscribeSuite = lazy(() =>
+  import('../tools/media/TranscribeSuite').then((m) => ({ default: m.TranscribeSuite }))
+);
 const ZipTools = lazy(() =>
   import('../tools/files/ZipTools').then((m) => ({ default: m.ZipTools }))
 );
@@ -1360,6 +1363,18 @@ export function renderImplementedTool(slug: string): React.ReactNode | null {
       return <MediaVideoSuite mode="video-to-gif" />;
     case 'video-trim':
       return <MediaVideoSuite mode="video-trim" />;
+    case 'audio-to-text':
+      return <TranscribeSuite mode="audio-to-text" />;
+    case 'mp4-to-text':
+      return <TranscribeSuite mode="mp4-to-text" />;
+    case 'subtitle-generator':
+      return <TranscribeSuite mode="subtitle-generator" />;
+    case 'video-transcriber':
+      return <TranscribeSuite mode="video-transcriber" />;
+    case 'voice-to-text':
+      return <TranscribeSuite mode="voice-to-text" />;
+    case 'webm-to-text':
+      return <TranscribeSuite mode="webm-to-text" />;
 
     default:
       return null;

@@ -469,7 +469,7 @@ const SampleMarkup: React.FC<{ id: SampleId }> = ({ id }) => {
   if (id === 'stats') {
     return (
       <div className="stats">
-        <div className="stat"><span className="stat__value">546</span><span className="stat__label">tools</span></div>
+        <div className="stat"><span className="stat__value">552</span><span className="stat__label">tools</span></div>
         <div className="stat"><span className="stat__value">0</span><span className="stat__label">uploads</span></div>
         <div className="stat"><span className="stat__value">100%</span><span className="stat__label">offline</span></div>
       </div>

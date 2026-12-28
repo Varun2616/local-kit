@@ -158,4 +158,10 @@ export const STAGE4_DESCRIPTIONS: Record<string, string> = {
   'video-trim': 'Cut start/end spans from videos locally with instant stream copy or frame-accurate re-encode.',
   'voice-recorder': 'Record microphone audio offline with a live oscilloscope and export WebM or WAV.',
   'webcam-recorder': 'Record local webcam video and capture instant PNG snapshots inside your browser.',
+  'audio-to-text': 'Turn MP3, WAV, M4A, OGG, or FLAC speech into text offline, with timestamps and subtitle files.',
+  'mp4-to-text': 'Write out the speech in an MP4 video as text, SRT, or VTT without uploading it.',
+  'subtitle-generator': 'Create timed SRT and VTT subtitles from the speech in a video, offline.',
+  'video-transcriber': 'Transcribe the speech in any video to text on your device, in 99 languages.',
+  'voice-to-text': 'Record your voice or drop a voice note and get the text, processed on your device.',
+  'webm-to-text': 'Write out the speech in a WebM recording as text, SRT, or VTT without uploading it.',
 };
